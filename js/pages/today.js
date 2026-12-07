@@ -118,7 +118,7 @@ function viewLift(m){
   });
   ssGroups(items,function(it){return ssIsLinked(m.id,def.k,it);}).forEach(function(g){
     if(g.length===1){h+=exCard(g[0].e,g[0].k,g[0].bb,sess,hist,key,{hasNext:g[0]!==items[items.length-1]});return;}
-    h+='<section class="ssgroup" aria-label="Superset"><div class="sshead"><b>Superset</b><span class="muted small">Do one set of each, then rest</span><button class="btn sm ghost" data-act="ssungroup" data-keys="'+esc(g.map(function(it){return it.k;}).join('|'))+'">Ungroup</button></div>';
+    h+='<section class="ssgroup" aria-label="Superset"><div class="sshead"><b>Superset</b><span class="muted small">Do one set of each, then rest</span></div>';
     g.forEach(function(it,gi){h+=exCard(it.e,it.k,it.bb,sess,hist,key,{label:String.fromCharCode(65+gi),grouped:true,hasNext:it!==items[items.length-1],linked:gi<g.length-1});});
     h+=restControl(g[0].e,g[0].bb)+'</section>';
   });
@@ -345,12 +345,6 @@ ACTIONS['subpick']=function(el,v){applySub(v);};
 ACTIONS['subuse']=function(el,v){applySub(S.modal.custom);};
 ACTIONS['rm']=function(el,v){openRm(el.getAttribute('data-ex'));};
 ACTIONS['rm-do']=function(el,v){applyRm();};
-ACTIONS['ssungroup']=function(el,v){
-  var ks=(el.getAttribute('data-keys')||'').split('|'),m=getMonth(S.monthId),dk=DAYS[liIdx()].k;
-  S.meta.ss=S.meta.ss||{};var a=S.meta.ss[m.id]=S.meta.ss[m.id]||{},b=a[dk]=a[dk]||{};
-  ks.forEach(function(k){b[k]=false;});
-  persistMeta();render();toast('Superset ungrouped');
-};
 ACTIONS['reststart']=function(el,v){startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'));};
 ACTIONS['reststop']=function(el,v){stopRest();};
 ACTIONS['restadd']=function(el,v){if(S.timer&&!S.timer.done){S.timer.end+=REST_STEP*1000;S.timer.secs+=REST_STEP;render();}};
