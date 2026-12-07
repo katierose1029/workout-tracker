@@ -129,13 +129,23 @@ function checklist(id,title,items,sess,d){
   return '<details class="card" style="margin-top:12px" data-det="'+id+d+'"'+(open?' open':'')+'><summary><span>'+title+'</span><span class="muted small" style="margin-left:auto;margin-right:10px">'+n+'/'+items.length+'</span></summary><div class="inner">'
     +items.map(function(x,i){return '<div class="check"><label class="row grow"><input type="checkbox" data-f="chk" data-list="'+id+'" data-name="'+esc(x)+'"'+(store[x]?' checked':'')+'><span>'+esc(tc(x))+'</span></label>'+vlink(x,true)+'</div>';}).join('')+'</div></details>';
 }
+/* Most recent earlier session of a movement (on or before this session's date, else the newest). */
+function lastOf(past,sess){
+  var cur=sess.date||todayISO(),before=past.filter(function(x){return !x.date||x.date<=cur;});
+  return before.length?before[before.length-1]:(past.length?past[past.length-1]:null);
+}
+/* Rows currently shown for an exercise, matching exCard. */
+function shownSets(c,k,e){
+  var rec=ensureEx(c.s,k,e.n),base=normKey(e.n),hist=buildHistory();
+  var past=(hist.H[base]||[]).filter(function(x){return x.sk!==c.key||x.mid!==c.m.id;});
+  return {rec:rec,n:recallCount(e.s,rec.sets.length,lastOf(past,c.s))};
+}
 function exCard(e,k,base,sess,hist,sessionKey){
-  var rec=(sess.ex&&sess.ex[k])||{},sets=rec.sets||[],n=Math.max(e.s,sets.length),unit=e.u||'reps';
+  var rec=(sess.ex&&sess.ex[k])||{},sets=rec.sets||[],unit=e.u||'reps',n=e.s;
   var past=(hist.H[base]||[]).filter(function(x){return x.sk!==sessionKey||x.mid!==S.monthId;});
-  var cur=sess.date||todayISO();
-  var before=past.filter(function(x){return !x.date||x.date<=cur;});
-  var last=before.length?before[before.length-1]:(past.length?past[past.length-1]:null);
+  var last=lastOf(past,sess);
   var best=0;past.forEach(function(x){best=Math.max(best,topWeight(x.sets));});
+  n=recallCount(e.s,sets.length,last);
   var mine=sets.filter(setIsDone),isPR=best>0&&mine.length&&topWeight(mine)>best;
   var h='<article class="ex" data-ex="'+esc(k)+'"><div class="row between"><h3>'+esc(e.n)+'</h3>'+(isPR?'<span class="pr">New best</span>':'')+'</div>'
     +'<div class="meta">'+e.s+' sets'+(e.t?' \u00b7 '+esc(e.t):'')+(unit!=='reps'&&!e.t?' \u00b7 '+unit:'')+(e.r?' \u00b7 rest '+e.r+'s':'')+'</div>'+vlink(e.n,false)+' <button class="vlink find" data-act="sub" data-ex="'+esc(k)+'">\u21c4 Substitute</button> <button class="vlink find" data-act="rm" data-ex="'+esc(k)+'">\u2715 Remove</button>'
@@ -144,10 +154,10 @@ function exCard(e,k,base,sess,hist,sessionKey){
   h+=sugLine(last,k,base,unit);
   h+=restControl(e,base);
   for(var i=0;i<n;i++){
-    var s=sets[i]||{},ok=setIsDone(s);
+    var s=sets[i]||{},ok=setIsDone(s),rc=recallSet(last,i)||{},pw=rc.w?String(rc.w):(last?'BW':''),pr=rc.r?String(rc.r):'';
     h+='<div class="setrow'+(ok?' ok':'')+'" data-i="'+i+'"><span class="sn">'+(i+1)+'</span>'
-      +'<label><span>lb</span><input type="text" inputmode="decimal" data-f="w" data-ex="'+esc(k)+'" data-i="'+i+'" value="'+esc(s.w||'')+'" aria-label="Set '+(i+1)+' weight in pounds"></label>'
-      +'<label><span>'+(unit==='reps'?'reps':unit)+'</span><input type="text" inputmode="numeric" data-f="r" data-ex="'+esc(k)+'" data-i="'+i+'" value="'+esc(s.r||'')+'" aria-label="Set '+(i+1)+' '+unit+'"></label>'
+      +'<label><span>lb</span><input type="text" inputmode="decimal" data-f="w" data-ex="'+esc(k)+'" data-i="'+i+'" value="'+esc(s.w||'')+'" placeholder="'+esc(pw)+'" aria-label="Set '+(i+1)+' weight in pounds'+(pw?', last time '+esc(pw):'')+'"></label>'
+      +'<label><span>'+(unit==='reps'?'reps':unit)+'</span><input type="text" inputmode="numeric" data-f="r" data-ex="'+esc(k)+'" data-i="'+i+'" value="'+esc(s.r||'')+'" placeholder="'+esc(pr)+'" aria-label="Set '+(i+1)+' '+unit+'"></label>'
       +'<input type="checkbox" data-f="d" data-ex="'+esc(k)+'" data-i="'+i+'"'+(ok?' checked':'')+' aria-label="Set '+(i+1)+' done"></div>';
   }
   h+='<div class="exfoot"><button class="btn sm" data-act="addset" data-ex="'+esc(k)+'">Add set</button>'+(n>1?'<button class="btn sm ghost" data-act="rmset" data-ex="'+esc(k)+'">Remove last</button>':'')+'</div></article>';
@@ -307,8 +317,8 @@ ACTIONS['setphase']=function(el,v){var pd=dayDate(S.calWeek,isMob(S.calWeek)?S.m
 ACTIONS['cycday1']=function(el,v){var pd1=dayDate(S.calWeek,isMob(S.calWeek)?S.mobDay:S.dayIdx);S.meta.cycle=S.meta.cycle||{};S.meta.cycle[pd1]=1;persistMeta();render();};
 ACTIONS['cycplus']=function(el,v){var pd2=dayDate(S.calWeek,isMob(S.calWeek)?S.mobDay:S.dayIdx),p2=phaseFor(pd2);if(p2){S.meta.cycle=S.meta.cycle||{};S.meta.cycle[pd2]=p2.day+1;persistMeta();render();}};
 ACTIONS['clearphase']=function(el,v){var cd=dayDate(S.calWeek,isMob(S.calWeek)?S.mobDay:S.dayIdx);if(S.meta.cycle)delete S.meta.cycle[cd];persistMeta();render();};
-ACTIONS['addset']=function(el,v){var c=touchSession(true),e=exDef(c.m,el.getAttribute('data-ex'));if(!e)return;var rec=ensureEx(c.s,el.getAttribute('data-ex'),e.n);var n=Math.max(e.s,rec.sets.length);while(rec.sets.length<n+1)rec.sets.push({});persistLog(c.m.id);render();};
-ACTIONS['rmset']=function(el,v){var c1=touchSession(true),k1=el.getAttribute('data-ex'),e1=exDef(c1.m,k1);if(!e1)return;var r1=ensureEx(c1.s,k1,e1.n);var n1=Math.max(e1.s,r1.sets.length);if(n1>1){r1.sets=r1.sets.slice(0,n1-1);while(r1.sets.length<n1-1)r1.sets.push({});}persistLog(c1.m.id);render();};
+ACTIONS['addset']=function(el,v){var c=touchSession(true),e=exDef(c.m,el.getAttribute('data-ex'));if(!e)return;var sh=shownSets(c,el.getAttribute('data-ex'),e),rec=sh.rec,n=sh.n;while(rec.sets.length<n+1)rec.sets.push({});persistLog(c.m.id);render();};
+ACTIONS['rmset']=function(el,v){var c1=touchSession(true),k1=el.getAttribute('data-ex'),e1=exDef(c1.m,k1);if(!e1)return;var sh1=shownSets(c1,k1,e1),r1=sh1.rec,n1=sh1.n;if(n1>1){r1.sets=r1.sets.slice(0,n1-1);while(r1.sets.length<n1-1)r1.sets.push({});}persistLog(c1.m.id);render();};
 ACTIONS['uselast']=function(el,v){
       var c2=touchSession(true),k2=el.getAttribute('data-ex'),b2=el.getAttribute('data-base'),e2=exDef(c2.m,k2),hist=buildHistory(),past=(hist.H[b2]||[]).filter(function(x){return !(x.mid===c2.m.id&&x.sk===c2.key);});
       var cur=c2.s.date||todayISO(),before=past.filter(function(x){return !x.date||x.date<=cur;}),last=before.length?before[before.length-1]:past[past.length-1];

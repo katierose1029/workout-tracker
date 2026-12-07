@@ -182,3 +182,21 @@ describe('rest timer', () => {
     assert.strictEqual(a.fmtClock(-3), '0:00');
   });
 });
+
+describe('recall last weight', () => {
+  const last = { sets: [{ w: '20', r: '10' }, { w: '25', r: '8' }] };
+  test('recallSet returns the matching set, extra rows reuse the final set', () => {
+    assert.strictEqual(a.recallSet(last, 0).w, '20');
+    assert.strictEqual(a.recallSet(last, 1).w, '25');
+    assert.strictEqual(a.recallSet(last, 4).w, '25');
+    assert.strictEqual(a.recallSet(null, 0), null);
+    assert.strictEqual(a.recallSet({ sets: [] }, 0), null);
+  });
+  test('recallCount follows last time when nothing is logged yet', () => {
+    assert.strictEqual(a.recallCount(3, 0, last), 2);          // set removed last time
+    assert.strictEqual(a.recallCount(2, 0, { sets: [{}, {}, {}, {}] }), 4); // sets added last time
+    assert.strictEqual(a.recallCount(3, 0, null), 3);          // no history: the plan
+    assert.strictEqual(a.recallCount(3, 5, last), 5);          // already logged wins
+    assert.strictEqual(a.recallCount(3, 1, last), 3);
+  });
+});
