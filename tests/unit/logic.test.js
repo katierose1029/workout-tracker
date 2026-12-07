@@ -289,3 +289,50 @@ describe('supersets', () => {
     assert.strictEqual(a.ssIsLinked('m1', 'push', { k: 'z' }), false);
   });
 });
+
+describe('edit plan: superset selection', () => {
+  const rows = () => ['A', 'B', 'C', 'D', 'E'].map((n, i) => ({ _id: i + 1, n, s: 3 }));
+  const names = (ex) => ex.map((e) => e.n + (e.ss ? '+' : '')).join(' ');
+  test('1 selected + Superset is an error asking for 2 or more', () => {
+    const r = a.edMakeSuperset(rows(), { 2: true });
+    assert.strictEqual(r.ok, false);
+    assert.match(r.msg, /2 or more/);
+    assert.strictEqual(a.edMakeSuperset(rows(), {}).ok, false);
+  });
+  test('2+ selected become one superset, brought together where the first one sits', () => {
+    const r = a.edMakeSuperset(rows(), { 2: true, 4: true });
+    assert.strictEqual(r.ok, true);
+    assert.strictEqual(names(r.ex), 'A B+ D C E');
+    assert.strictEqual(JSON.stringify(a.edUnits(r.ex)), '[{"start":0,"len":1},{"start":1,"len":2},{"start":3,"len":1},{"start":4,"len":1}]');
+  });
+  test('selecting a member of an existing superset adds the whole superset', () => {
+    let ex = a.edMakeSuperset(rows(), { 1: true, 2: true }).ex;      // A+ B C D E
+    const r = a.edMakeSuperset(ex, { 2: true, 5: true });             // B (in A+B) and E
+    assert.strictEqual(names(r.ex), 'A+ B+ E C D');
+  });
+  test('selecting only movements already in one superset says so', () => {
+    const ex = a.edMakeSuperset(rows(), { 1: true, 2: true }).ex;
+    const r = a.edMakeSuperset(ex, { 1: true, 2: true });
+    assert.strictEqual(r.ok, false);
+    assert.match(r.msg, /already one superset/);
+  });
+  test('Ungroup on a movement that is not in a superset is an error', () => {
+    const r = a.edUngroup(rows(), { 3: true });
+    assert.strictEqual(r.ok, false);
+    assert.match(r.msg, /not a superset/);
+    assert.strictEqual(a.edUngroup(rows(), {}).ok, false);
+  });
+  test('Ungroup splits the whole superset into single movements', () => {
+    const ex = a.edMakeSuperset(rows(), { 1: true, 2: true, 3: true }).ex;
+    assert.strictEqual(names(ex), 'A+ B+ C D E');
+    const r = a.edUngroup(ex, { 2: true });
+    assert.strictEqual(r.ok, true);
+    assert.strictEqual(names(r.ex), 'A B C D E');
+  });
+  test('a superset moves and is removed as one unit', () => {
+    const ex = a.edMakeSuperset(rows(), { 2: true, 3: true }).ex;     // A B+ C D E
+    assert.strictEqual(names(a.edMoveUnit(ex, 1, 1)), 'A D B+ C E');
+    assert.strictEqual(names(a.edMoveUnit(ex, 1, -1)), 'B+ C A D E');
+    assert.strictEqual(names(a.edRemoveUnit(ex, 1)), 'A D E');
+  });
+});
