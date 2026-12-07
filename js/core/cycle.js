@@ -31,10 +31,20 @@ function cycleOn(){return S.meta.cycleOn!==false;}
 var PH_START={m:1,f:8,o:14,l:21};
 function cycNum(v){return typeof v==='number'?v:(PH_START[v]||null);}
 function phOfDay(n){return n<=7?'m':(n<=13?'f':(n<=20?'o':'l'));}
+/* Cycle day for a date. Each date you pick is an anchor. A date counts forward from the latest anchor on or
+   before it, or back from the next anchor after it (so setting 12/7 to Day 20 makes 12/6 Day 19). When both
+   exist the nearer anchor wins; counting back never goes below Day 1. */
 function phaseFor(date){
-  var c=S.meta.cycle||{},best=null;
-  Object.keys(c).forEach(function(k){if(k<=date&&cycNum(c[k])&&(!best||k>best))best=k;});
-  if(!best)return null;
-  var n=cycNum(c[best])+diffDays(date,best);
-  return {k:phOfDay(n),day:n,from:best};
+  var c=S.meta.cycle||{},prev=null,next=null;
+  Object.keys(c).forEach(function(k){
+    if(!cycNum(c[k]))return;
+    if(k<=date){if(!prev||k>prev)prev=k;}
+    else if(!next||k<next)next=k;
+  });
+  var fwd=prev?{from:prev,n:cycNum(c[prev])+diffDays(date,prev),gap:diffDays(date,prev)}:null;
+  var bk=next?{from:next,n:cycNum(c[next])-diffDays(next,date),gap:diffDays(next,date)}:null;
+  if(bk&&bk.n<1)bk=null;
+  var pick=(fwd&&bk)?(bk.gap<fwd.gap?bk:fwd):(fwd||bk);
+  if(!pick)return null;
+  return {k:phOfDay(pick.n),day:pick.n,from:pick.from};
 }
