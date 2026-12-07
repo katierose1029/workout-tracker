@@ -118,7 +118,7 @@ function viewLift(m){
   });
   ssGroups(items,function(it){return ssIsLinked(m.id,def.k,it);}).forEach(function(g){
     if(g.length===1){h+=exCard(g[0].e,g[0].k,g[0].bb,sess,hist,key,{hasNext:g[0]!==items[items.length-1]});return;}
-    h+='<section class="ssgroup" aria-label="Superset"><div class="sshead"><b>Superset</b><span class="muted small">Do one set of each, then rest</span></div>';
+    h+='<section class="ssgroup" aria-label="Superset"><div class="sshead"><b>Superset</b></div>';
     g.forEach(function(it,gi){h+=exCard(it.e,it.k,it.bb,sess,hist,key,{label:String.fromCharCode(65+gi),grouped:true,hasNext:it!==items[items.length-1],linked:gi<g.length-1});});
     h+=restControl(g[0].e,g[0].bb)+'</section>';
   });
