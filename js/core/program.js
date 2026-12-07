@@ -43,6 +43,47 @@ function ssGroups(items,linked){
   });
   return out;
 }
+/* ---- Edit plan: superset helpers (pure; rows are {_id, n, s, ss...}; ss:true = linked with the row below) ---- */
+/* Consecutive linked rows form one unit. A lone movement is a unit of 1. */
+function edUnits(ex){
+  var out=[],i=0;
+  while(i<ex.length){var j=i;while(j<ex.length-1&&ex[j].ss)j++;out.push({start:i,len:j-i+1});i=j+1;}
+  return out;
+}
+function edSelCount(ex,sel){var n=0;ex.forEach(function(e){if(sel[e._id])n++;});return n;}
+/* Superset the selected movements (needs 2 or more). Any existing superset a selected movement is in joins whole.
+   They come together where the first one sits. Returns {ok,ex,msg}. */
+function edMakeSuperset(ex,sel){
+  if(edSelCount(ex,sel)<2)return {ok:false,msg:'Select 2 or more movements to make a superset.'};
+  var units=edUnits(ex),hit=units.filter(function(u){for(var i=u.start;i<u.start+u.len;i++)if(sel[ex[i]._id])return true;return false;});
+  if(hit.length===1&&hit[0].len>1)return {ok:false,msg:'Those movements are already one superset.'};
+  var inHit={},members=[];
+  hit.forEach(function(u){for(var i=u.start;i<u.start+u.len;i++){inHit[i]=true;members.push(ex[i]);}});
+  var kept=[];ex.forEach(function(e,i){if(!inHit[i])kept.push(e);});
+  members.forEach(function(e,i){e.ss=i<members.length-1;});
+  var pos=hit[0].start;
+  return {ok:true,ex:kept.slice(0,pos).concat(members,kept.slice(pos)),msg:'Superset made. It now shows as one group you can edit above.'};
+}
+/* Ungroup every superset that has a selected movement. Errors if none of the selection is in a superset. */
+function edUngroup(ex,sel){
+  if(edSelCount(ex,sel)<1)return {ok:false,msg:'Select the superset you want to ungroup.'};
+  var hit=edUnits(ex).filter(function(u){if(u.len<2)return false;for(var i=u.start;i<u.start+u.len;i++)if(sel[ex[i]._id])return true;return false;});
+  if(!hit.length)return {ok:false,msg:'This is not a superset, so there is nothing to ungroup.'};
+  hit.forEach(function(u){for(var i=u.start;i<u.start+u.len;i++)ex[i].ss=false;});
+  return {ok:true,ex:ex,msg:'Ungrouped. Each movement can be edited on its own.'};
+}
+/* Move the unit starting at row index "start" up (-1) or down (+1) past its neighbour. */
+function edMoveUnit(ex,start,dir){
+  var us=edUnits(ex),i=-1;us.forEach(function(u,k){if(u.start===start)i=k;});
+  var j=i+dir;if(i<0||j<0||j>=us.length)return ex;
+  var order=us.slice();var t=order[i];order[i]=order[j];order[j]=t;
+  var out=[];order.forEach(function(u){out=out.concat(ex.slice(u.start,u.start+u.len));});
+  return out;
+}
+function edRemoveUnit(ex,start){
+  var u=edUnits(ex).filter(function(x){return x.start===start;})[0];
+  if(!u)return ex;return ex.slice(0,u.start).concat(ex.slice(u.start+u.len));
+}
 function sessKeyFor(week,d){var li=contentAt(d);return li>=0?sessKey(week,li):('w'+week+'-r'+d);}
 function dayStatusFor(m,w,d){var li=contentAt(d);if(li>=0)return dayStatus(m,w,li);var r=getSess(m.id,'w'+w+'-r'+d,false);return restDone(r)?'restdone':'none';}
 function sessKey(week,dayIdx){return dayIdx<4?('w'+week+'-'+DAYS[dayIdx].k):('w'+week+'-r'+dayIdx);}

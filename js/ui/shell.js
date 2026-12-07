@@ -10,7 +10,7 @@ var CHANGES={};  /* data-f   -> function(target)  on 'change' */
 var MODALS={};   /* S.modal.type -> function(modal) returning the sheet's inner HTML */
 
 function render(){
-  var y=window.scrollY,app=document.getElementById('app'),oldR=document.querySelector('.range'),sl=oldR?oldR.scrollLeft:null;
+  var y=window.scrollY,app=document.getElementById('app'),oldR=document.querySelector('.range'),sl=oldR?oldR.scrollLeft:null,oldS=document.querySelector('.sheet'),st=oldS?oldS.scrollTop:0;
   var body='';
   if(!S.ready)body='<div class="card" role="status" style="margin-top:40px">Loading your logs\u2026</div>';
   else body=(PAGES[S.tab]||PAGES.today).view();
@@ -18,6 +18,7 @@ function render(){
   var nr=document.querySelector('.range');
   if(nr){nr.scrollLeft=(sl==null)?nr.scrollWidth:sl;}
   window.scrollTo(0,y);
+  var ns=document.querySelector('.sheet');if(ns&&st)ns.scrollTop=st;
 }
 function tabBar(){
   return '<nav class="tabs" aria-label="Sections">'+TABS.map(function(id){
