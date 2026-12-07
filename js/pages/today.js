@@ -138,10 +138,13 @@ function lastOf(past,sess){
   return before.length?before[before.length-1]:(past.length?past[past.length-1]:null);
 }
 /* Rows currently shown for an exercise, matching exCard. */
+function lastFor(c,e){
+  var hist=buildHistory(),past=(hist.H[normKey(e.n)]||[]).filter(function(x){return x.sk!==c.key||x.mid!==c.m.id;});
+  return lastOf(past,c.s);
+}
 function shownSets(c,k,e){
-  var rec=ensureEx(c.s,k,e.n),base=normKey(e.n),hist=buildHistory();
-  var past=(hist.H[base]||[]).filter(function(x){return x.sk!==c.key||x.mid!==c.m.id;});
-  return {rec:rec,n:recallCount(e.s,rec.sets.length,lastOf(past,c.s))};
+  var rec=ensureEx(c.s,k,e.n);
+  return {rec:rec,n:recallCount(e.s,rec.sets.length,lastFor(c,e))};
 }
 function exCard(e,k,base,sess,hist,sessionKey){
   var rec=(sess.ex&&sess.ex[k])||{},sets=rec.sets||[],unit=e.u||'reps',n=e.s;
@@ -157,7 +160,7 @@ function exCard(e,k,base,sess,hist,sessionKey){
   h+=sugLine(last,k,base,unit);
   h+=restControl(e,base);
   for(var i=0;i<n;i++){
-    var s=sets[i]||{},ok=setIsDone(s),rc=recallSet(last,i)||{},pw=rc.w?String(rc.w):(last?'BW':''),pr=rc.r?String(rc.r):'';
+    var s=sets[i]||{},ok=!!s.d,rc=recallSet(last,i)||{},pw=rc.w?String(rc.w):(last?'BW':''),pr=rc.r?String(rc.r):'';
     h+='<div class="setrow'+(ok?' ok':'')+'" data-i="'+i+'"><span class="sn">'+(i+1)+'</span>'
       +'<label><span>lb</span><input type="text" inputmode="decimal" data-f="w" data-ex="'+esc(k)+'" data-i="'+i+'" value="'+esc(s.w||'')+'" placeholder="'+esc(pw)+'" aria-label="Set '+(i+1)+' weight in pounds'+(pw?', last time '+esc(pw):'')+'"></label>'
       +'<label><span>'+(unit==='reps'?'reps':unit)+'</span><input type="text" inputmode="numeric" data-f="r" data-ex="'+esc(k)+'" data-i="'+i+'" value="'+esc(s.r||'')+'" placeholder="'+esc(pr)+'" aria-label="Set '+(i+1)+' '+unit+'"></label>'
@@ -346,8 +349,7 @@ function onSetInput(t){
   var ctx=touchSession(true),k=t.getAttribute('data-ex'),i=+t.getAttribute('data-i'),e=exDef(ctx.m,k);if(!e)return;
   var rec=ensureEx(ctx.s,k,e.n);while(rec.sets.length<=i)rec.sets.push({});
   var s=rec.sets[i];s[f]=t.value.trim();stampDate(ctx.s);
-  var row=t.closest('.setrow'),cb=row.querySelector('input[type=checkbox]');
-  var want=num(s.r)>0;if(f==='r'){s.d=want;cb.checked=want;}else if(want&&!s.d){s.d=true;cb.checked=true;}
+  var row=t.closest('.setrow');
   updateLive(row);persistLog(ctx.m.id);
 }
 INPUTS['w']=onSetInput;
@@ -366,7 +368,14 @@ INPUTS['sub-c']=function(t){S.modal.custom=t.value;};
 CHANGES['d']=function(t){
   var ctx=touchSession(true),k=t.getAttribute('data-ex'),i=+t.getAttribute('data-i'),e=exDef(ctx.m,k);if(!e)return;
   var rec=ensureEx(ctx.s,k,e.n);while(rec.sets.length<=i)rec.sets.push({});
-  rec.sets[i].d=t.checked;stampDate(ctx.s);persistLog(ctx.m.id);render();
+  var s=rec.sets[i];s.d=t.checked;
+  /* Ticking a set is always manual. If you left a box empty, ticking accepts last time's value shown in it. */
+  if(t.checked){
+    var rc=recallSet(lastFor(ctx,e),i);
+    if(rc){if(!s.r&&rc.r)s.r=String(rc.r);if(!s.w&&rc.w)s.w=String(rc.w);}
+  }
+  stampDate(ctx.s);persistLog(ctx.m.id);render();
+  if(t.checked&&!(num(s.r)>0))toast('Add reps for this set so it counts');
 };
 CHANGES['chk']=function(t){
   var c=touchSession(true),list=t.getAttribute('data-list'),nm=t.getAttribute('data-name');
