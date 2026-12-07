@@ -269,3 +269,20 @@ describe('set checkbox is manual', () => {
     assert.ok(!/s\.d\s*=\s*want/.test(src) && !/want&&!s\.d/.test(src), 'no auto-tick in onSetInput');
   });
 });
+
+describe('supersets', () => {
+  const items = ['a', 'b', 'c', 'd', 'e'].map((k) => ({ k }));
+  test('links join consecutive exercises into groups of two or more', () => {
+    const g = a.ssGroups(items, (k) => ({ a: 1, b: 1, d: 1 })[k]);
+    assert.strictEqual(JSON.stringify(g.map((x) => x.map((i) => i.k))), '[["a","b","c"],["d","e"]]');
+  });
+  test('no links means every exercise stands alone', () => {
+    assert.strictEqual(a.ssGroups(items, () => false).length, 5);
+  });
+  test('ssLinked reads the saved links per month and day', () => {
+    a.S.meta.ss = { m1: { push: { x: true } } };
+    assert.strictEqual(a.ssLinked('m1', 'push', 'x'), true);
+    assert.strictEqual(a.ssLinked('m1', 'pull', 'x'), false);
+    assert.strictEqual(a.ssLinked('m2', 'push', 'x'), false);
+  });
+});
