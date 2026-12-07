@@ -31,6 +31,7 @@ function createMonth(){
   if(!M.start){toast('Pick a start date');return;}
   var start=nextMonday(M.start);
   var nm=clone(tpl);nm.id='u'+Date.now().toString(36);nm.n=maxN+1;nm.label='Month '+(maxN+1);nm.start=start;nm.end=addDays(start,M.weeks*7-1);nm.weeks=M.weeks;
+  if(S.meta.ss&&S.meta.ss[tpl.id]){S.meta.ss[nm.id]=clone(S.meta.ss[tpl.id]);}
   S.meta.custom=(S.meta.custom||[]).concat([nm]);S.tab='today';S.modal=null;
   setPlanWeek(nm.id,0);render();window.scrollTo(0,0);toast(nm.label+' created');
 }
@@ -38,7 +39,13 @@ function createMonth(){
 /* Superset control under an exercise row: pick another movement to pair with, or unlink. */
 function edSuperset(M,i){
   var e=M.ex[i],nxt=M.ex[i+1];
-  if(e.ss&&nxt)return '<div class="edss on"><span class="small">\u26d3 Superset with <b>'+esc(nxt.n||'next')+'</b></span><button class="btn sm ghost" data-act="ed-unss" data-i="'+i+'">Unlink</button></div>';
+  if(e.ss&&nxt){
+    var n=1,j=i;while(M.ex[j]&&M.ex[j].ss&&M.ex[j+1]){n++;j++;}
+    var first=!(M.ex[i-1]&&M.ex[i-1].ss);
+    return '<div class="edss on"><span class="small">\u26d3 Superset with <b>'+esc(nxt.n||'next')+'</b></span><span class="row" style="gap:4px">'
+      +'<button class="btn sm ghost" data-act="ed-unss" data-i="'+i+'">Unlink</button>'+(first&&n>2?'<button class="btn sm ghost" data-act="ed-ungroup" data-i="'+i+'">Ungroup all '+n+'</button>':'')+'</span></div>';
+  }
+  if(false)return '<div class="edss on"><span class="small">\u26d3 Superset with <b>'+esc(nxt.n||'next')+'</b></span><button class="btn sm ghost" data-act="ed-unss" data-i="'+i+'">Unlink</button></div>';
   if(M.ex.length<2)return '';
   return '<div class="edss"><label class="small muted">\u26d3 Superset with <select class="sel" data-f="ed-ss" data-i="'+i+'" aria-label="Superset '+esc(e.n)+' with"><option value="">Choose a movement\u2026</option>'
     +M.ex.map(function(x,j){return j===i?'':'<option value="'+j+'">'+esc(x.n||'Exercise '+(j+1))+'</option>';}).join('')+'</select></label></div>';
@@ -72,6 +79,7 @@ MODALS['newmonth']=function(M){
 ACTIONS['edit']=function(el,v){openEdit(v);};
 ACTIONS['ed-add']=function(el,v){S.modal.ex.push({n:'New Exercise',s:3,u:'reps'});render();};
 ACTIONS['ed-del']=function(el,v){edTake(S.modal,+el.getAttribute('data-i'));render();};
+ACTIONS['ed-ungroup']=function(el,v){var M=S.modal,j=+el.getAttribute('data-i');while(M.ex[j]&&M.ex[j].ss){M.ex[j].ss=false;j++;}render();};
 ACTIONS['ed-unss']=function(el,v){S.modal.ex[+el.getAttribute('data-i')].ss=false;render();};
 ACTIONS['ed-up']=function(el,v){var i3=+el.getAttribute('data-i');if(i3>0){var t3=S.modal.ex[i3];S.modal.ex[i3]=S.modal.ex[i3-1];S.modal.ex[i3-1]=t3;}render();};
 ACTIONS['ed-down']=function(el,v){var i4=+el.getAttribute('data-i');if(i4<S.modal.ex.length-1){var t4=S.modal.ex[i4];S.modal.ex[i4]=S.modal.ex[i4+1];S.modal.ex[i4+1]=t4;}render();};
