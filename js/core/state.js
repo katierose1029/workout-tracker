@@ -20,4 +20,4 @@ var ICON={
 
 /* ---------- state ---------- */
 var S={tab:'today',monthId:null,week:0,dayIdx:0,logs:{},meta:{custom:[],overrides:{},videos:{},mob:{},cycle:{},dayMap:{},sel:null},
-  ready:false,mode:'device',open:{},modal:null,toast:'',theme:'auto',metric:'sessions',pmetric:'weight',exKey:null,exQuery:'',busy:false};
+  timer:null,ready:false,mode:'device',open:{},modal:null,toast:'',theme:'auto',metric:'sessions',pmetric:'weight',exKey:null,exQuery:'',busy:false};

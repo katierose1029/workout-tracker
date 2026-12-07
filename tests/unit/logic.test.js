@@ -158,3 +158,27 @@ describe('pages', () => {
     assert.strictEqual(a.PAGES.data, undefined);
   });
 });
+
+describe('rest timer', () => {
+  test('rest options run 15s to 90s in 15s steps', () => {
+    assert.deepStrictEqual([...a.REST_OPTIONS], [15, 30, 45, 60, 75, 90]);
+  });
+  test('clampRest snaps to the allowed range and falls back to 60s', () => {
+    assert.strictEqual(a.clampRest(10), 15);
+    assert.strictEqual(a.clampRest(50), 45);
+    assert.strictEqual(a.clampRest(120), 90);
+    assert.strictEqual(a.clampRest(''), 60);
+    assert.strictEqual(a.clampRest(undefined), 60);
+  });
+  test('restFor prefers the saved choice, then the plan, then 60s', () => {
+    assert.strictEqual(a.restFor('squat', {}), 60);
+    assert.strictEqual(a.restFor('squat', { r: 90 }), 90);
+    a.S.meta.rest = { squat: 30 };
+    assert.strictEqual(a.restFor('squat', { r: 90 }), 30);
+  });
+  test('fmtClock formats m:ss', () => {
+    assert.strictEqual(a.fmtClock(90), '1:30');
+    assert.strictEqual(a.fmtClock(5), '0:05');
+    assert.strictEqual(a.fmtClock(-3), '0:00');
+  });
+});

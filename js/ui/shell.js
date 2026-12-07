@@ -14,7 +14,7 @@ function render(){
   var body='';
   if(!S.ready)body='<div class="card" role="status" style="margin-top:40px">Loading your logs\u2026</div>';
   else body=(PAGES[S.tab]||PAGES.today).view();
-  app.innerHTML='<main>'+body+'</main>'+tabBar()+modalHTML()+(S.toast?'<div class="toast" role="status">'+esc(S.toast)+'</div>':'');
+  app.innerHTML='<main>'+body+'</main>'+tabBar()+modalHTML()+timerBar()+(S.toast?'<div class="toast" role="status">'+esc(S.toast)+'</div>':'');
   var nr=document.querySelector('.range');
   if(nr){nr.scrollLeft=(sl==null)?nr.scrollWidth:sl;}
   window.scrollTo(0,y);

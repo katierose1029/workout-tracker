@@ -1,5 +1,5 @@
 /* Offline support. Bump VERSION whenever you change any app file (index.html, css/, js/) so phones pick it up. */
-var VERSION='v7';
+var VERSION='v8';
 var CACHE='workout-tracker-'+VERSION;
 var SHELL=['firebase-config.js','firebase-backend.js','./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
   'css/base.css',
@@ -17,6 +17,7 @@ var SHELL=['firebase-config.js','firebase-backend.js','./','index.html','manifes
   'js/core/stats.js',
   'js/core/mobility.js',
   'js/core/cycle.js',
+  'js/core/rest.js',
   'js/ui/shell.js',
   'js/ui/plan-editor.js',
   'js/pages/today.js',
