@@ -70,3 +70,5 @@ button.vlink{background:none;cursor:pointer;font-family:inherit}
 .resttimer.done{background:var(--ok);color:#fff}
 .resttimer~.toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .resttimer .btn{background:transparent;color:inherit;border-color:currentColor;opacity:1}
+
+.setrow input[type="text"]::placeholder{color:var(--muted);opacity:.55;font-weight:500}

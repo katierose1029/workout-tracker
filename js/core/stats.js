@@ -50,6 +50,17 @@ function buildHistory(){
   Object.keys(H).forEach(function(k){H[k].sort(function(a,b){return (a.date||'').localeCompare(b.date||'')||a.n-b.n||a.sk.localeCompare(b.sk);});});
   return {H:H,names:names};
 }
+/* Recall from the previous session of a movement. Only completed sets are in history, so sets you added
+   or removed last time are reflected. Extra rows beyond last time reuse its final set. */
+function recallSet(last,i){
+  if(!last||!last.sets||!last.sets.length)return null;
+  return last.sets[Math.min(i,last.sets.length-1)];
+}
+/* Rows to show: whatever is already logged, else the same number of sets as last time, else the plan. */
+function recallCount(planned,logged,last){
+  if(logged>0)return Math.max(planned,logged);
+  return (last&&last.sets&&last.sets.length)?last.sets.length:planned;
+}
 function topWeight(sets){var m=0;sets.forEach(function(s){m=Math.max(m,num(s.w));});return m;}
 function e1rm(sets){var m=0;sets.forEach(function(s){var r=num(s.r),w=num(s.w);if(w>0&&r>0&&r<=12)m=Math.max(m,w*(1+r/30));});return m;}
 function totalReps(sets){var n=0;sets.forEach(function(s){n+=num(s.r);});return n;}
