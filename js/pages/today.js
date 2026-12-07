@@ -118,7 +118,7 @@ function viewLift(m){
   });
   ssGroups(items,function(it){return ssIsLinked(m.id,def.k,it);}).forEach(function(g){
     if(g.length===1){h+=exCard(g[0].e,g[0].k,g[0].bb,sess,hist,key,{hasNext:g[0]!==items[items.length-1]});return;}
-    h+='<section class="ssgroup" aria-label="Superset"><div class="sshead"><b>Superset</b><span class="muted small">Do one set of each, then rest</span><button class="btn sm ghost" data-act="ssungroup" data-keys="'+esc(g.map(function(it){return it.k;}).join('|'))+'">Ungroup</button></div>';
+    h+='<section class="ssgroup" aria-label="Superset"><div class="sshead"><b>Superset</b><span class="muted small">Do one set of each, then rest</span></div>';
     g.forEach(function(it,gi){h+=exCard(it.e,it.k,it.bb,sess,hist,key,{label:String.fromCharCode(65+gi),grouped:true,hasNext:it!==items[items.length-1],linked:gi<g.length-1});});
     h+=restControl(g[0].e,g[0].bb)+'</section>';
   });
@@ -173,14 +173,15 @@ function exCard(e,k,base,sess,hist,sessionKey,o){
       +'<label><span>'+(unit==='reps'?'reps':unit)+'</span><input type="text" inputmode="numeric" data-f="r" data-ex="'+esc(k)+'" data-i="'+i+'" value="'+esc(s.r||'')+'" placeholder="'+esc(pr)+'" aria-label="Set '+(i+1)+' '+unit+'"></label>'
       +'<input type="checkbox" data-f="d" data-ex="'+esc(k)+'" data-i="'+i+'"'+(ok?' checked':'')+' aria-label="Set '+(i+1)+' done"></div>';
   }
-  h+='<div class="exfoot">'+(o.hasNext?'<button class="btn sm ghost" data-act="sslink" data-ex="'+esc(k)+'" aria-pressed="'+(!!o.linked)+'">'+(o.linked?'\u26d3 Unlink from next':'\u26d3 Superset with next')+'</button>':'')+'<button class="btn sm" data-act="addset" data-ex="'+esc(k)+'">Add set</button>'+(n>1?'<button class="btn sm ghost" data-act="rmset" data-ex="'+esc(k)+'">Remove last</button>':'')+'</div></article>';
+  h+='<div class="exfoot">'+'<button class="btn sm" data-act="addset" data-ex="'+esc(k)+'">Add set</button>'+(n>1?'<button class="btn sm ghost" data-act="rmset" data-ex="'+esc(k)+'">Remove last</button>':'')+'</div></article>';
   return h;
 }
 
 function restControl(e,base){
   var secs=restFor(base,e),on=S.timer&&S.timer.base===base&&!S.timer.done;
   return '<div class="restctl"><button class="btn sm primary" data-act="reststart" data-base="'+esc(base)+'" data-name="'+esc(e.n)+'" data-secs="'+secs+'" aria-label="Start '+secs+' second rest timer">\u23f1 '+(on?'Restart':'Start')+' rest</button>'
-    +'</div>';
+    +'<label class="small muted">Rest <select class="sel" data-f="restsecs" data-base="'+esc(base)+'" aria-label="Rest time for '+esc(e.n)+'">'
+    +REST_OPTIONS.map(function(o){return '<option value="'+o+'"'+(o===secs?' selected':'')+'>'+o+'s</option>';}).join('')+'</select></label></div>';
 }
 
 function viewRest(m){
@@ -344,18 +345,6 @@ ACTIONS['subpick']=function(el,v){applySub(v);};
 ACTIONS['subuse']=function(el,v){applySub(S.modal.custom);};
 ACTIONS['rm']=function(el,v){openRm(el.getAttribute('data-ex'));};
 ACTIONS['rm-do']=function(el,v){applyRm();};
-ACTIONS['sslink']=function(el,v){
-  var k=el.getAttribute('data-ex'),m=getMonth(S.monthId),dk=DAYS[liIdx()].k;
-  S.meta.ss=S.meta.ss||{};var a=S.meta.ss[m.id]=S.meta.ss[m.id]||{},b=a[dk]=a[dk]||{};
-  var now=el.getAttribute('aria-pressed')==='true';b[k]=!now;
-  persistMeta();render();toast(b[k]?'Linked as a superset':'Superset unlinked');
-};
-ACTIONS['ssungroup']=function(el,v){
-  var ks=(el.getAttribute('data-keys')||'').split('|'),m=getMonth(S.monthId),dk=DAYS[liIdx()].k;
-  S.meta.ss=S.meta.ss||{};var a=S.meta.ss[m.id]=S.meta.ss[m.id]||{},b=a[dk]=a[dk]||{};
-  ks.forEach(function(k){b[k]=false;});
-  persistMeta();render();toast('Superset ungrouped');
-};
 ACTIONS['reststart']=function(el,v){startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'));};
 ACTIONS['reststop']=function(el,v){stopRest();};
 ACTIONS['restadd']=function(el,v){if(S.timer&&!S.timer.done){S.timer.end+=REST_STEP*1000;S.timer.secs+=REST_STEP;render();}};
@@ -403,6 +392,9 @@ CHANGES['rest']=function(t){
   var c3=touchSession(true),g=t.getAttribute('data-g'),p=t.getAttribute('data-p');
   c3.s[g]=c3.s[g]||{};c3.s[g][p]=(t.type==='checkbox')?t.checked:t.value;stampDate(c3.s);persistLog(c3.m.id);
   if(t.type==='checkbox'||t.tagName==='SELECT')render();
+};
+CHANGES['restsecs']=function(t){
+  var b=t.getAttribute('data-base');S.meta.rest=S.meta.rest||{};S.meta.rest[b]=clampRest(t.value);persistMeta();render();
 };
 CHANGES['date']=INPUTS['date'];
 CHANGES['note']=INPUTS['note'];

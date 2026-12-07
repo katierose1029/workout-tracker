@@ -11,6 +11,7 @@ function saveEdit(){
   S.meta.videos=S.meta.videos||{};
   M.ex.forEach(function(e){
     var n=String(e.n).trim();if(!n)return;
+    if(S.meta.rest)delete S.meta.rest[normKey(n)]; /* the rest you just set in the plan wins over an old dropdown choice */
     var key=normKey(n),v=String(e.v||'').trim();
     if(v&&!/^https?:\/\//i.test(v))v='https://'+v;
     if(v===(VIDEOS[key]||''))delete S.meta.videos[key];else S.meta.videos[key]=v;
