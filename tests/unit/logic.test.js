@@ -262,3 +262,10 @@ describe('choosing a month sticks', () => {
     assert.strictEqual(next.start, a.addDays(a.getMonth(ms[1].id).start, ms[1].weeks * 7));
   });
 });
+
+describe('set checkbox is manual', () => {
+  test('typing reps or weight no longer ticks the set', () => {
+    const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../js/pages/today.js'), 'utf8');
+    assert.ok(!/s\.d\s*=\s*want/.test(src) && !/want&&!s\.d/.test(src), 'no auto-tick in onSetInput');
+  });
+});
