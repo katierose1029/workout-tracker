@@ -6,7 +6,7 @@ function openEdit(dayKey){
 }
 function saveEdit(){
   var M=S.modal,m=getMonth(S.monthId);
-  var ex=M.ex.filter(function(e){return String(e.n).trim();}).map(function(e){var o={n:tc(String(e.n).trim()),s:e.s||3,u:e.u||'reps'};if(e.t)o.t=e.t;if(e.r)o.r=e.r;if(e.ss)o.ss=true;return o;});
+  var ex=M.ex.filter(function(e){return String(e.n).trim();}).map(function(e){var o={n:tc(String(e.n).trim()),s:e.s||3,u:e.u||'reps'};var tt=String(e.t||'').trim();if(tt)o.t=tt;if(e.r)o.r=e.r;if(e.ss)o.ss=true;return o;});
   ex.forEach(function(e,i){if(i===ex.length-1)delete e.ss;});
   S.meta.videos=S.meta.videos||{};
   M.ex.forEach(function(e){
@@ -40,14 +40,14 @@ var edSeq=0;
 function edRowById(id){var r=null;S.modal.ex.forEach(function(e){if(String(e._id)===String(id))r=e;});return r;}
 function edMemberHTML(M,e,withSets){
   return '<div class="edrow'+(withSets?'':' nosets')+'"><label class="edsel" aria-label="Select '+esc(e.n)+'"><input type="checkbox" data-f="ed-sel" data-id="'+e._id+'"'+(M.sel[e._id]?' checked':'')+'><i></i></label>'
-    +'<input data-f="ed-n" data-id="'+e._id+'" value="'+esc(e.n)+'" aria-label="Exercise name">'+(withSets?'<input data-f="ed-s" data-id="'+e._id+'" inputmode="numeric" value="'+e.s+'" aria-label="Sets">':'')+'</div>'
+    +'<input data-f="ed-n" data-id="'+e._id+'" value="'+esc(e.n)+'" aria-label="Exercise name">'+(withSets?'<input data-f="ed-s" data-id="'+e._id+'" inputmode="numeric" value="'+e.s+'" aria-label="Sets">':'')+'<input data-f="ed-t" data-id="'+e._id+'" value="'+esc(e.t||'')+'" placeholder="'+(e.u==='sec'?'30 sec':'12-15')+'" aria-label="Reps for '+esc(e.n)+'"></div>'
     +'<input class="vin" data-f="ed-v" data-id="'+e._id+'" inputmode="url" placeholder="Video link (optional)" value="'+esc(e.v||'')+'" aria-label="Video link for '+esc(e.n)+'">';
 }
 function edCtl(u,n){
   return '<span class="row" style="gap:2px"><button class="btn sm ghost" data-act="ed-up" data-i="'+u.start+'" aria-label="Move up">↑</button><button class="btn sm ghost" data-act="ed-down" data-i="'+u.start+'" aria-label="Move down">↓</button><button class="btn sm ghost danger" data-act="ed-del" data-i="'+u.start+'" aria-label="Remove '+esc(n)+'">✕</button></span>';
 }
 MODALS['edit']=function(M){
-  var h='<h2>'+esc(M.title)+'</h2><p class="muted small" style="margin:0 0 6px">Names, sets, order, and a video link for each movement. Names and sets apply to this month only; a video link is remembered for every month with the same exercise. Tick movements, then use <b>Superset</b> or <b>Ungroup</b> at the bottom.</p>';
+  var h='<h2>'+esc(M.title)+'</h2><p class="muted small" style="margin:0 0 6px">Names, sets, reps (each movement in a superset can have its own range), order, and a video link for each movement. Names, sets and reps apply to this month only; a video link is remembered for every month with the same exercise. Tick movements, then use <b>Superset</b> or <b>Ungroup</b> at the bottom.</p>';
   edUnits(M.ex).forEach(function(u){
     var rows=M.ex.slice(u.start,u.start+u.len);
     if(u.len===1){
@@ -87,6 +87,7 @@ ACTIONS['newmonth']=function(el,v){openNewMonth();};
 ACTIONS['nm-create']=function(el,v){createMonth();};
 INPUTS['ed-n']=function(t){var r=edRowById(t.getAttribute('data-id'));if(r)r.n=t.value;};
 INPUTS['ed-v']=function(t){var r=edRowById(t.getAttribute('data-id'));if(r)r.v=t.value;};
+INPUTS['ed-t']=function(t){var r=edRowById(t.getAttribute('data-id'));if(r)r.t=t.value;};
 INPUTS['ed-s']=function(t){var r=edRowById(t.getAttribute('data-id'));if(r)r.s=Math.max(1,Math.min(12,parseInt(t.value,10)||1));};
 /* one Sets box for a whole superset: applies to every movement in it */
 INPUTS['ed-gs']=function(t){

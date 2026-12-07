@@ -103,14 +103,14 @@ details.card .inner{padding:0 14px 12px}
 .scrim{position:fixed;inset:0;background:rgba(8,14,20,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 .sheet h2{font-size:22px;margin-bottom:10px}
-.edrow{display:grid;grid-template-columns:34px 1fr 62px;gap:6px;margin-top:8px;align-items:center}
+.edrow{display:grid;grid-template-columns:34px 1fr 62px 84px;gap:6px;margin-top:8px;align-items:center}
 .edrow input{min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:6px 8px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;z-index:50;font-size:14px;max-width:90vw}
 @media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* edit plan: selectable movements, superset groups, bottom bar */
-.edrow.nosets{grid-template-columns:34px 1fr}
+.edrow.nosets{grid-template-columns:34px 1fr 84px}
 .edcard{margin-top:10px}
 .edcard .edctl{display:flex;justify-content:flex-end;margin-top:6px}
 .edsel{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px}
