@@ -114,11 +114,11 @@ function viewLift(m){
     var sn=subName(m,sess,def.k,k),ee=e,bb=base;
     if(sn){ee=Object.assign({},e,{n:sn,planned:e.n});delete ee.t;bb=normKey(sn);}
     if(isRemoved(m,sess,def.k,k)){removed.push({k:k,n:sn||e.n,mine:!!(sess.rm&&sess.rm[k]===true)});return;}
-    items.push({e:ee,k:k,bb:bb});
+    items.push({e:ee,k:k,bb:bb,ss:!!e.ss});
   });
-  ssGroups(items,function(k){return ssLinked(m.id,def.k,k);}).forEach(function(g){
+  ssGroups(items,function(it){return ssIsLinked(m.id,def.k,it);}).forEach(function(g){
     if(g.length===1){h+=exCard(g[0].e,g[0].k,g[0].bb,sess,hist,key,{hasNext:g[0]!==items[items.length-1]});return;}
-    h+='<section class="ssgroup" aria-label="Superset"><div class="sshead"><b>Superset</b><span class="muted small">Do one set of each, then rest</span></div>';
+    h+='<section class="ssgroup" aria-label="Superset"><div class="sshead"><b>Superset</b><span class="muted small">Do one set of each, then rest</span><button class="btn sm ghost" data-act="ssungroup" data-keys="'+esc(g.map(function(it){return it.k;}).join('|'))+'">Ungroup</button></div>';
     g.forEach(function(it,gi){h+=exCard(it.e,it.k,it.bb,sess,hist,key,{label:String.fromCharCode(65+gi),grouped:true,hasNext:it!==items[items.length-1],linked:gi<g.length-1});});
     h+=restControl(g[0].e,g[0].bb)+'</section>';
   });
@@ -348,8 +348,14 @@ ACTIONS['rm-do']=function(el,v){applyRm();};
 ACTIONS['sslink']=function(el,v){
   var k=el.getAttribute('data-ex'),m=getMonth(S.monthId),dk=DAYS[liIdx()].k;
   S.meta.ss=S.meta.ss||{};var a=S.meta.ss[m.id]=S.meta.ss[m.id]||{},b=a[dk]=a[dk]||{};
-  if(b[k])delete b[k];else b[k]=true;
+  var now=el.getAttribute('aria-pressed')==='true';b[k]=!now;
   persistMeta();render();toast(b[k]?'Linked as a superset':'Superset unlinked');
+};
+ACTIONS['ssungroup']=function(el,v){
+  var ks=(el.getAttribute('data-keys')||'').split('|'),m=getMonth(S.monthId),dk=DAYS[liIdx()].k;
+  S.meta.ss=S.meta.ss||{};var a=S.meta.ss[m.id]=S.meta.ss[m.id]||{},b=a[dk]=a[dk]||{};
+  ks.forEach(function(k){b[k]=false;});
+  persistMeta();render();toast('Superset ungrouped');
 };
 ACTIONS['reststart']=function(el,v){startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'));};
 ACTIONS['reststop']=function(el,v){stopRest();};
