@@ -173,7 +173,7 @@ function exCard(e,k,base,sess,hist,sessionKey,o){
       +'<label><span>'+(unit==='reps'?'reps':unit)+'</span><input type="text" inputmode="numeric" data-f="r" data-ex="'+esc(k)+'" data-i="'+i+'" value="'+esc(s.r||'')+'" placeholder="'+esc(pr)+'" aria-label="Set '+(i+1)+' '+unit+'"></label>'
       +'<input type="checkbox" data-f="d" data-ex="'+esc(k)+'" data-i="'+i+'"'+(ok?' checked':'')+' aria-label="Set '+(i+1)+' done"></div>';
   }
-  h+='<div class="exfoot">'+(o.hasNext?'<button class="btn sm ghost" data-act="sslink" data-ex="'+esc(k)+'" aria-pressed="'+(!!o.linked)+'">'+(o.linked?'\u26d3 Unlink from next':'\u26d3 Superset with next')+'</button>':'')+'<button class="btn sm" data-act="addset" data-ex="'+esc(k)+'">Add set</button>'+(n>1?'<button class="btn sm ghost" data-act="rmset" data-ex="'+esc(k)+'">Remove last</button>':'')+'</div></article>';
+  h+='<div class="exfoot">'+'<button class="btn sm" data-act="addset" data-ex="'+esc(k)+'">Add set</button>'+(n>1?'<button class="btn sm ghost" data-act="rmset" data-ex="'+esc(k)+'">Remove last</button>':'')+'</div></article>';
   return h;
 }
 
@@ -345,12 +345,6 @@ ACTIONS['subpick']=function(el,v){applySub(v);};
 ACTIONS['subuse']=function(el,v){applySub(S.modal.custom);};
 ACTIONS['rm']=function(el,v){openRm(el.getAttribute('data-ex'));};
 ACTIONS['rm-do']=function(el,v){applyRm();};
-ACTIONS['sslink']=function(el,v){
-  var k=el.getAttribute('data-ex'),m=getMonth(S.monthId),dk=DAYS[liIdx()].k;
-  S.meta.ss=S.meta.ss||{};var a=S.meta.ss[m.id]=S.meta.ss[m.id]||{},b=a[dk]=a[dk]||{};
-  var now=el.getAttribute('aria-pressed')==='true';b[k]=!now;
-  persistMeta();render();toast(b[k]?'Linked as a superset':'Superset unlinked');
-};
 ACTIONS['ssungroup']=function(el,v){
   var ks=(el.getAttribute('data-keys')||'').split('|'),m=getMonth(S.monthId),dk=DAYS[liIdx()].k;
   S.meta.ss=S.meta.ss||{};var a=S.meta.ss[m.id]=S.meta.ss[m.id]||{},b=a[dk]=a[dk]||{};
