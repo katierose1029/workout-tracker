@@ -31,6 +31,16 @@ function liIdx(){return contentAt(S.dayIdx);}
 function currentMap(){var a=[];for(var d=0;d<7;d++)a.push(contentAt(d));return a;}
 function labelAt(d){var li=contentAt(d);return li>=0?DAYS[li].name:'Active rest';}
 function weekdayOf(x){if(x>=4)return x;for(var d=0;d<7;d++)if(contentAt(d)===x)return d;return x;}
+/* Supersets: S.meta.ss[monthId][dayKey][k]=true links an exercise to the one shown after it. Consecutive
+   linked exercises form one group (2 or more movements done back to back, then rest). items: [{k:..}, ...] */
+function ssLinked(mid,dayKey,k){var a=S.meta.ss&&S.meta.ss[mid]&&S.meta.ss[mid][dayKey];return !!(a&&a[k]);}
+function ssGroups(items,linked){
+  var out=[];
+  items.forEach(function(it,i){
+    if(i>0&&linked(items[i-1].k))out[out.length-1].push(it);else out.push([it]);
+  });
+  return out;
+}
 function sessKeyFor(week,d){var li=contentAt(d);return li>=0?sessKey(week,li):('w'+week+'-r'+d);}
 function dayStatusFor(m,w,d){var li=contentAt(d);if(li>=0)return dayStatus(m,w,li);var r=getSess(m.id,'w'+w+'-r'+d,false);return restDone(r)?'restdone':'none';}
 function sessKey(week,dayIdx){return dayIdx<4?('w'+week+'-'+DAYS[dayIdx].k):('w'+week+'-r'+dayIdx);}
