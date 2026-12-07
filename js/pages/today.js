@@ -180,7 +180,8 @@ function exCard(e,k,base,sess,hist,sessionKey,o){
 function restControl(e,base){
   var secs=restFor(base,e),on=S.timer&&S.timer.base===base&&!S.timer.done;
   return '<div class="restctl"><button class="btn sm primary" data-act="reststart" data-base="'+esc(base)+'" data-name="'+esc(e.n)+'" data-secs="'+secs+'" aria-label="Start '+secs+' second rest timer">\u23f1 '+(on?'Restart':'Start')+' rest</button>'
-    +'</div>';
+    +'<label class="small muted">Rest <select class="sel" data-f="restsecs" data-base="'+esc(base)+'" aria-label="Rest time for '+esc(e.n)+'">'
+    +REST_OPTIONS.map(function(o){return '<option value="'+o+'"'+(o===secs?' selected':'')+'>'+o+'s</option>';}).join('')+'</select></label></div>';
 }
 
 function viewRest(m){
@@ -403,6 +404,9 @@ CHANGES['rest']=function(t){
   var c3=touchSession(true),g=t.getAttribute('data-g'),p=t.getAttribute('data-p');
   c3.s[g]=c3.s[g]||{};c3.s[g][p]=(t.type==='checkbox')?t.checked:t.value;stampDate(c3.s);persistLog(c3.m.id);
   if(t.type==='checkbox'||t.tagName==='SELECT')render();
+};
+CHANGES['restsecs']=function(t){
+  var b=t.getAttribute('data-base');S.meta.rest=S.meta.rest||{};S.meta.rest[b]=clampRest(t.value);persistMeta();render();
 };
 CHANGES['date']=INPUTS['date'];
 CHANGES['note']=INPUTS['note'];

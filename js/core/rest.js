@@ -11,8 +11,10 @@ function clampRest(sec){
   if(!(n>0))return REST_DEFAULT;
   return Math.min(REST_MAX,Math.max(REST_MIN,n));
 }
-/* Rest length for an exercise: the plan's "r" value (editable in Edit plan), else 60s. */
+/* Rest length for an exercise: the user's saved choice, else the plan's "r" value (editable in Edit plan), else 60s. */
 function restFor(base,e){
+  var saved=S.meta.rest&&S.meta.rest[base];
+  if(saved)return clampRest(saved);
   return clampRest(e&&e.r);
 }
 function fmtClock(sec){
