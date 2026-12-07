@@ -142,6 +142,25 @@ describe('program and logs', () => {
     assert.strictEqual(a.phaseFor('2026-12-21').k, 'l');
     assert.strictEqual(a.phaseFor('2026-11-30'), null);
   });
+  test('phaseFor counts back from a later pick: Day 20 on 12/7 makes 12/6 Day 19', () => {
+    a.S.meta.cycle = { '2026-12-07': 20 };
+    assert.strictEqual(a.phaseFor('2026-12-06').day, 19);
+    assert.strictEqual(a.phaseFor('2026-12-01').day, 14);
+    assert.strictEqual(a.phaseFor('2026-12-08').day, 21);
+    assert.strictEqual(a.phaseFor('2026-11-18').day, 1);
+    assert.strictEqual(a.phaseFor('2026-11-17'), null); // would be Day 0: there is no Day 0
+  });
+  test('phaseFor prefers the nearer pick over a stale earlier one', () => {
+    a.S.meta.cycle = { '2026-10-16': 1, '2026-12-07': 20 };
+    assert.strictEqual(a.phaseFor('2026-12-06').day, 19); // not Day 52
+    assert.strictEqual(a.phaseFor('2026-12-07').day, 20);
+    assert.strictEqual(a.phaseFor('2026-10-20').day, 5);  // still counts forward near the earlier pick
+  });
+  test('phaseFor never counts back below Day 1 (a new cycle starts cleanly)', () => {
+    a.S.meta.cycle = { '2026-12-01': 1, '2026-12-20': 1 };
+    assert.strictEqual(a.phaseFor('2026-12-19').day, 19); // previous cycle continues, no Day 0
+    assert.strictEqual(a.phaseFor('2026-12-20').day, 1);
+  });
 });
 
 describe('pages', () => {
