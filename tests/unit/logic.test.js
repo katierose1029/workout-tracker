@@ -273,16 +273,19 @@ describe('set checkbox is manual', () => {
 describe('supersets', () => {
   const items = ['a', 'b', 'c', 'd', 'e'].map((k) => ({ k }));
   test('links join consecutive exercises into groups of two or more', () => {
-    const g = a.ssGroups(items, (k) => ({ a: 1, b: 1, d: 1 })[k]);
+    const g = a.ssGroups(items, (it) => ({ a: 1, b: 1, d: 1 })[it.k]);
     assert.strictEqual(JSON.stringify(g.map((x) => x.map((i) => i.k))), '[["a","b","c"],["d","e"]]');
   });
   test('no links means every exercise stands alone', () => {
     assert.strictEqual(a.ssGroups(items, () => false).length, 5);
   });
-  test('ssLinked reads the saved links per month and day', () => {
-    a.S.meta.ss = { m1: { push: { x: true } } };
-    assert.strictEqual(a.ssLinked('m1', 'push', 'x'), true);
-    assert.strictEqual(a.ssLinked('m1', 'pull', 'x'), false);
-    assert.strictEqual(a.ssLinked('m2', 'push', 'x'), false);
+  test('a saved tap overrides the plan; otherwise the plan flag decides', () => {
+    a.S.meta.ss = { m1: { push: { x: true, y: false } } };
+    assert.strictEqual(a.ssSaved('m1', 'push', 'x'), true);
+    assert.strictEqual(a.ssSaved('m1', 'pull', 'x'), undefined);
+    assert.strictEqual(a.ssIsLinked('m1', 'push', { k: 'x' }), true);
+    assert.strictEqual(a.ssIsLinked('m1', 'push', { k: 'y', ss: true }), false); // tapped unlink wins
+    assert.strictEqual(a.ssIsLinked('m1', 'push', { k: 'z', ss: true }), true);  // plan flag
+    assert.strictEqual(a.ssIsLinked('m1', 'push', { k: 'z' }), false);
   });
 });

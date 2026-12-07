@@ -31,13 +31,15 @@ function liIdx(){return contentAt(S.dayIdx);}
 function currentMap(){var a=[];for(var d=0;d<7;d++)a.push(contentAt(d));return a;}
 function labelAt(d){var li=contentAt(d);return li>=0?DAYS[li].name:'Active rest';}
 function weekdayOf(x){if(x>=4)return x;for(var d=0;d<7;d++)if(contentAt(d)===x)return d;return x;}
-/* Supersets: S.meta.ss[monthId][dayKey][k]=true links an exercise to the one shown after it. Consecutive
-   linked exercises form one group (2 or more movements done back to back, then rest). items: [{k:..}, ...] */
-function ssLinked(mid,dayKey,k){var a=S.meta.ss&&S.meta.ss[mid]&&S.meta.ss[mid][dayKey];return !!(a&&a[k]);}
+/* Supersets. A plan exercise with ss:true is linked to the exercise shown after it (set in Edit plan). Tapping
+   the link button on a Today card saves an explicit true/false for that month and day in S.meta.ss[monthId][dayKey][k],
+   which wins over the plan. Consecutive linked exercises form one group of 2 or more, done back to back, then rest. */
+function ssSaved(mid,dayKey,k){var a=S.meta.ss&&S.meta.ss[mid]&&S.meta.ss[mid][dayKey];return (a&&Object.prototype.hasOwnProperty.call(a,k))?!!a[k]:undefined;}
+function ssIsLinked(mid,dayKey,it){var v=ssSaved(mid,dayKey,it.k);return v===undefined?!!it.ss:v;}
 function ssGroups(items,linked){
   var out=[];
   items.forEach(function(it,i){
-    if(i>0&&linked(items[i-1].k))out[out.length-1].push(it);else out.push([it]);
+    if(i>0&&linked(items[i-1]))out[out.length-1].push(it);else out.push([it]);
   });
   return out;
 }
