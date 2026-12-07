@@ -200,3 +200,28 @@ describe('recall last weight', () => {
     assert.strictEqual(a.recallCount(3, 1, last), 3);
   });
 });
+
+describe('calendar week and plan week stay together', () => {
+  const dated = () => a.getMonths().find((x) => x.start);
+  test('moving the calendar week moves the plan week (a log is never shown on another date)', () => {
+    const m = dated();
+    a.S.calWeek = a.weekMonday(a.addDays(m.start, 0));
+    a.syncPlanToCal();
+    assert.strictEqual(a.S.monthId, m.id); assert.strictEqual(a.S.week, 0);
+    a.S.calWeek = a.weekMonday(a.addDays(m.start, 7));
+    a.syncPlanToCal();
+    assert.strictEqual(a.S.week, 1);
+    assert.strictEqual(a.S.outOfPlan, false);
+  });
+  test('a week outside every month is flagged instead of reusing another week', () => {
+    a.S.calWeek = '1999-01-04';
+    a.syncPlanToCal();
+    assert.strictEqual(a.S.outOfPlan, true);
+  });
+  test('choosing a plan week moves the calendar to that week', () => {
+    const m = dated();
+    a.setPlanWeek(m.id, 2);
+    assert.strictEqual(a.S.week, 2);
+    assert.strictEqual(a.S.calWeek, a.weekMonday(a.addDays(m.start, 14)));
+  });
+});
