@@ -142,6 +142,7 @@ function exCard(e,k,base,sess,hist,sessionKey){
     +(e.planned?'<div class="subnote">Substituted for '+esc(e.planned)+' <button data-act="unsub" data-ex="'+esc(k)+'">Undo</button></div>':'');
   if(last)h+='<div class="last">Last time '+(last.date?fmtD(last.date)+': ':': ')+esc(fmtSets(last.sets))+' <button data-act="uselast" data-ex="'+esc(k)+'" data-base="'+esc(base)+'">Use last</button></div>';
   h+=sugLine(last,k,base,unit);
+  h+=restControl(e,base);
   for(var i=0;i<n;i++){
     var s=sets[i]||{},ok=setIsDone(s);
     h+='<div class="setrow'+(ok?' ok':'')+'" data-i="'+i+'"><span class="sn">'+(i+1)+'</span>'
@@ -151,6 +152,13 @@ function exCard(e,k,base,sess,hist,sessionKey){
   }
   h+='<div class="exfoot"><button class="btn sm" data-act="addset" data-ex="'+esc(k)+'">Add set</button>'+(n>1?'<button class="btn sm ghost" data-act="rmset" data-ex="'+esc(k)+'">Remove last</button>':'')+'</div></article>';
   return h;
+}
+
+function restControl(e,base){
+  var secs=restFor(base,e),on=S.timer&&S.timer.base===base&&!S.timer.done;
+  return '<div class="restctl"><button class="btn sm primary" data-act="reststart" data-base="'+esc(base)+'" data-name="'+esc(e.n)+'" data-secs="'+secs+'" aria-label="Start '+secs+' second rest timer">\u23f1 '+(on?'Restart':'Start')+' rest</button>'
+    +'<label class="small muted">Rest <select class="sel" data-f="restsecs" data-base="'+esc(base)+'" aria-label="Rest time for '+esc(e.n)+'">'
+    +REST_OPTIONS.map(function(o){return '<option value="'+o+'"'+(o===secs?' selected':'')+'>'+o+'s</option>';}).join('')+'</select></label></div>';
 }
 
 function viewRest(m){
@@ -314,6 +322,9 @@ ACTIONS['subpick']=function(el,v){applySub(v);};
 ACTIONS['subuse']=function(el,v){applySub(S.modal.custom);};
 ACTIONS['rm']=function(el,v){openRm(el.getAttribute('data-ex'));};
 ACTIONS['rm-do']=function(el,v){applyRm();};
+ACTIONS['reststart']=function(el,v){startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'));};
+ACTIONS['reststop']=function(el,v){stopRest();};
+ACTIONS['restadd']=function(el,v){if(S.timer&&!S.timer.done){S.timer.end+=REST_STEP*1000;S.timer.secs+=REST_STEP;render();}};
 ACTIONS['unrm']=function(el,v){undoRm(el.getAttribute('data-ex'));};
 
 /* ---------- inputs ---------- */
@@ -352,6 +363,9 @@ CHANGES['rest']=function(t){
   var c3=touchSession(true),g=t.getAttribute('data-g'),p=t.getAttribute('data-p');
   c3.s[g]=c3.s[g]||{};c3.s[g][p]=(t.type==='checkbox')?t.checked:t.value;stampDate(c3.s);persistLog(c3.m.id);
   if(t.type==='checkbox'||t.tagName==='SELECT')render();
+};
+CHANGES['restsecs']=function(t){
+  var b=t.getAttribute('data-base');S.meta.rest=S.meta.rest||{};S.meta.rest[b]=clampRest(t.value);persistMeta();render();
 };
 CHANGES['date']=INPUTS['date'];
 CHANGES['note']=INPUTS['note'];
