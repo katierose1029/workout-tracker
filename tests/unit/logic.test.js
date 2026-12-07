@@ -189,11 +189,11 @@ describe('rest timer', () => {
     assert.strictEqual(a.clampRest(''), 60);
     assert.strictEqual(a.clampRest(undefined), 60);
   });
-  test('restFor prefers the saved choice, then the plan, then 60s', () => {
+  test('restFor uses the plan rest value, else 60s', () => {
     assert.strictEqual(a.restFor('squat', {}), 60);
     assert.strictEqual(a.restFor('squat', { r: 90 }), 90);
     a.S.meta.rest = { squat: 30 };
-    assert.strictEqual(a.restFor('squat', { r: 90 }), 30);
+    assert.strictEqual(a.restFor('squat', { r: 90 }), 90);
   });
   test('fmtClock formats m:ss', () => {
     assert.strictEqual(a.fmtClock(90), '1:30');

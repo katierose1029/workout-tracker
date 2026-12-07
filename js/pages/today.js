@@ -161,7 +161,7 @@ function exCard(e,k,base,sess,hist,sessionKey,o){
   n=recallCount(e.s,sets.length,last);
   var mine=sets.filter(setIsDone),isPR=best>0&&mine.length&&topWeight(mine)>best;
   var h='<article class="ex" data-ex="'+esc(k)+'"><div class="row between"><h3>'+(o.label?'<span class="sslabel">'+o.label+'</span>':'')+esc(e.n)+'</h3>'+(isPR?'<span class="pr">New best</span>':'')+'</div>'
-    +'<div class="meta">'+e.s+' sets'+(e.t?' \u00b7 '+esc(e.t):'')+(unit!=='reps'&&!e.t?' \u00b7 '+unit:'')+(e.r?' \u00b7 rest '+e.r+'s':'')+'</div>'+vlink(e.n,false)+' <button class="vlink find" data-act="sub" data-ex="'+esc(k)+'">\u21c4 Substitute</button> <button class="vlink find" data-act="rm" data-ex="'+esc(k)+'">\u2715 Remove</button>'
+    +'<div class="meta">'+e.s+' sets'+(e.t?' \u00b7 '+esc(e.t):'')+(unit!=='reps'&&!e.t?' \u00b7 '+unit:'')+'</div>'+vlink(e.n,false)+' <button class="vlink find" data-act="sub" data-ex="'+esc(k)+'">\u21c4 Substitute</button> <button class="vlink find" data-act="rm" data-ex="'+esc(k)+'">\u2715 Remove</button>'
     +(e.planned?'<div class="subnote">Substituted for '+esc(e.planned)+' <button data-act="unsub" data-ex="'+esc(k)+'">Undo</button></div>':'');
   if(last)h+='<div class="last">Last time '+(last.date?fmtD(last.date)+': ':': ')+esc(fmtSets(last.sets))+' <button data-act="uselast" data-ex="'+esc(k)+'" data-base="'+esc(base)+'">Use last</button></div>';
   h+=sugLine(last,k,base,unit);
@@ -180,8 +180,7 @@ function exCard(e,k,base,sess,hist,sessionKey,o){
 function restControl(e,base){
   var secs=restFor(base,e),on=S.timer&&S.timer.base===base&&!S.timer.done;
   return '<div class="restctl"><button class="btn sm primary" data-act="reststart" data-base="'+esc(base)+'" data-name="'+esc(e.n)+'" data-secs="'+secs+'" aria-label="Start '+secs+' second rest timer">\u23f1 '+(on?'Restart':'Start')+' rest</button>'
-    +'<label class="small muted">Rest <select class="sel" data-f="restsecs" data-base="'+esc(base)+'" aria-label="Rest time for '+esc(e.n)+'">'
-    +REST_OPTIONS.map(function(o){return '<option value="'+o+'"'+(o===secs?' selected':'')+'>'+o+'s</option>';}).join('')+'</select></label></div>';
+    +'</div>';
 }
 
 function viewRest(m){
@@ -404,9 +403,6 @@ CHANGES['rest']=function(t){
   var c3=touchSession(true),g=t.getAttribute('data-g'),p=t.getAttribute('data-p');
   c3.s[g]=c3.s[g]||{};c3.s[g][p]=(t.type==='checkbox')?t.checked:t.value;stampDate(c3.s);persistLog(c3.m.id);
   if(t.type==='checkbox'||t.tagName==='SELECT')render();
-};
-CHANGES['restsecs']=function(t){
-  var b=t.getAttribute('data-base');S.meta.rest=S.meta.rest||{};S.meta.rest[b]=clampRest(t.value);persistMeta();render();
 };
 CHANGES['date']=INPUTS['date'];
 CHANGES['note']=INPUTS['note'];
