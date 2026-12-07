@@ -53,7 +53,20 @@ MODALS['text']=function(M){
 
 var lastTarget=null;
 function saveSel(){S.meta.sel={monthId:S.monthId,week:S.week};persistMeta();}
-function selectMonth(id){var w=0,h=monthForDate(todayISO());if(h&&h.m.id===id)w=h.week;setPlanWeek(id,w);render();}
+function selectMonth(id){
+  var h=monthForDate(todayISO());
+  if(h&&h.m.id===id){setPlanWeek(id,h.week);render();return;}
+  S.modal={type:'startmonth',id:id,title:'Change month'};render();
+}
+MODALS['startmonth']=function(M){
+  var m=getMonth(M.id);
+  return '<h2>Switch to '+esc(m.label)+'?</h2><p class="muted small" style="margin:0 0 12px"><b>Start this week</b> makes '+esc(m.label)+' your current month, with Week 1 starting the week of '+esc(fmtD(weekSunday(weekMonday(todayISO()))))+'. The app will keep it every time you open it, until you pick another month. Your logs stay with their months.</p>'
+    +'<div class="stack"><button class="btn primary block" data-act="startmonth-now">Start '+esc(m.label)+' this week</button>'
+    +'<button class="btn block" data-act="startmonth-view">Just look at its dates</button>'
+    +'<button class="btn block" data-act="closemodal">Cancel</button></div>';
+};
+ACTIONS['startmonth-now']=function(el,v){var id=S.modal.id;S.modal=null;startMonthNow(id);render();toast(getMonth(id).label+' starts this week');};
+ACTIONS['startmonth-view']=function(el,v){var id=S.modal.id;S.modal=null;setPlanWeek(id,0);render();};
 
 /* ----- shared actions ----- */
 ACTIONS['tab']=function(el,v){S.tab=v;render();window.scrollTo(0,0);};

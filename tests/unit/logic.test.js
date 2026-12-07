@@ -244,3 +244,21 @@ describe('calendar week and plan week stay together', () => {
     assert.strictEqual(a.S.calWeek, a.weekMonday(a.addDays(m.start, 14)));
   });
 });
+
+describe('choosing a month sticks', () => {
+  test('startMonthNow makes the chosen month current for this week and it survives a reload', () => {
+    const target = a.getMonths().filter((x) => !x.id.startsWith('u'))[2];
+    a.startMonthNow(target.id);
+    const hit = a.monthForDate(a.iso(new Date()));
+    assert.strictEqual(hit.m.id, target.id);
+    assert.strictEqual(hit.week, 0);
+    assert.ok(a.S.meta.planStart, 'plan start is saved so a reload keeps it');
+    assert.strictEqual(a.S.monthId, target.id);
+  });
+  test('the month after it follows in order', () => {
+    const ms = a.getMonths().filter((x) => !x.id.startsWith('u'));
+    a.startMonthNow(ms[1].id);
+    const next = a.getMonths().find((x) => x.n === ms[1].n + 1 || x.id === ms[2].id);
+    assert.strictEqual(next.start, a.addDays(a.getMonth(ms[1].id).start, ms[1].weeks * 7));
+  });
+});

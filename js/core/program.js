@@ -67,6 +67,17 @@ function syncPlanToCal(){
   if(hit){S.monthId=hit.m.id;S.week=hit.week;S.outOfPlan=false;saveSel();}
   else S.outOfPlan=getMonths().some(function(m){return m.start;});
 }
+/* Make a month the one you are on now: its Week 1 becomes this week. The plan start date is saved, so the app
+   reopens on this month. Months after it follow in order. Logs stay with their month. */
+function startMonthNow(id){
+  var m=getMonth(id),mon=weekMonday(todayISO()),isPrg=PRG.some(function(x){return x.id===m.id;});
+  if(isPrg){
+    var before=0;PRG.forEach(function(x){if(x.n<m.n)before+=x.weeks;});
+    S.meta.planStart=addDays(mon,-7*before);applyPlanStart();
+  }else{m.start=mon;m.end=addDays(mon,m.weeks*7-1);}
+  S.monthId=m.id;S.week=0;S.calWeek=mon;S.dayIdx=S.mobDay=wdIndex(todayISO());S.outOfPlan=false;
+  S.meta.sel={monthId:m.id,week:0};persistMeta();
+}
 function setPlanWeek(id,w){
   var m=getMonth(id);S.monthId=m.id;S.week=w;S.outOfPlan=false;
   if(m.start)S.calWeek=weekMonday(addDays(m.start,w*7));
