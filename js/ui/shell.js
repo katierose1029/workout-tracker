@@ -53,11 +53,11 @@ MODALS['text']=function(M){
 
 var lastTarget=null;
 function saveSel(){S.meta.sel={monthId:S.monthId,week:S.week};persistMeta();}
-function selectMonth(id){S.monthId=id;S.week=0;var h=monthForDate(todayISO());if(h&&h.m.id===id)S.week=h.week;saveSel();render();}
+function selectMonth(id){var w=0,h=monthForDate(todayISO());if(h&&h.m.id===id)w=h.week;setPlanWeek(id,w);render();}
 
 /* ----- shared actions ----- */
 ACTIONS['tab']=function(el,v){S.tab=v;render();window.scrollTo(0,0);};
-ACTIONS['week']=function(el,v){S.week=+v;saveSel();render();};
+ACTIONS['week']=function(el,v){setPlanWeek(S.monthId,+v);render();};
 ACTIONS['selmonth']=function(el,v){};
 ACTIONS['closemodal']=function(el,v){S.modal=null;render();};
 ACTIONS['closemodal-bg']=function(el,v){if(el===lastTarget)S.modal=null,render();};

@@ -35,4 +35,4 @@ function viewMonth(){
   return h;
 }
 
-ACTIONS['open']=function(el,v){S.monthId=S.monthId;S.week=+el.getAttribute('data-w');S.dayIdx=weekdayOf(+el.getAttribute('data-d'));S.tab='today';saveSel();render();window.scrollTo(0,0);};
+ACTIONS['open']=function(el,v){setPlanWeek(S.monthId,+el.getAttribute('data-w'));S.dayIdx=weekdayOf(+el.getAttribute('data-d'));S.tab='today';render();window.scrollTo(0,0);};

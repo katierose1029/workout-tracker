@@ -29,8 +29,8 @@ function createMonth(){
   if(!M.start){toast('Pick a start date');return;}
   var start=nextMonday(M.start);
   var nm=clone(tpl);nm.id='u'+Date.now().toString(36);nm.n=maxN+1;nm.label='Month '+(maxN+1);nm.start=start;nm.end=addDays(start,M.weeks*7-1);nm.weeks=M.weeks;
-  S.meta.custom=(S.meta.custom||[]).concat([nm]);S.monthId=nm.id;S.week=0;S.tab='today';S.modal=null;
-  S.meta.sel={monthId:nm.id,week:0};persistMeta();render();window.scrollTo(0,0);toast(nm.label+' created');
+  S.meta.custom=(S.meta.custom||[]).concat([nm]);S.tab='today';S.modal=null;
+  setPlanWeek(nm.id,0);render();window.scrollTo(0,0);toast(nm.label+' created');
 }
 
 MODALS['edit']=function(M){

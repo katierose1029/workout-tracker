@@ -59,14 +59,28 @@ function applyPlanStart(){
   PRG.slice().sort(function(a,b){return a.n-b.n;}).forEach(function(m){m.start=cur;m.end=addDays(cur,m.weeks*7-2);cur=addDays(cur,m.weeks*7);});
 }
 function firstPlanStart(){var ms=PRG.slice().sort(function(a,b){return a.n-b.n;});return ms[0].start;}
+/* The week shown on Today is both a calendar week (S.calWeek: the dates) and a plan week (S.monthId + S.week:
+   which saved workout it is). Keep them locked together so a log is never shown on a different date.
+   If the dates fall outside every dated month, S.outOfPlan hides the workout instead of showing another week's. */
+function syncPlanToCal(){
+  var hit=monthForDate(S.calWeek);
+  if(hit){S.monthId=hit.m.id;S.week=hit.week;S.outOfPlan=false;saveSel();}
+  else S.outOfPlan=getMonths().some(function(m){return m.start;});
+}
+function setPlanWeek(id,w){
+  var m=getMonth(id);S.monthId=m.id;S.week=w;S.outOfPlan=false;
+  if(m.start)S.calWeek=weekMonday(addDays(m.start,w*7));
+  saveSel();
+}
 function pickInitialSelection(){
   applyPlanStart();
   var t=todayISO(),hit=monthForDate(t);
-  S.dayIdx=wdIndex(t);S.mobDay=S.dayIdx;S.calWeek=S.calWeek||weekMonday(t);
-  var sel=S.meta.sel;
-  if(sel&&getMonth(sel.monthId)){S.monthId=sel.monthId;S.week=sel.week||0;return;}
+  S.dayIdx=wdIndex(t);S.mobDay=S.dayIdx;S.calWeek=weekMonday(t);
+  var sel=S.meta.sel;S.outOfPlan=false;
   if(hit){S.monthId=hit.m.id;S.week=hit.week;return;}
+  if(sel&&getMonth(sel.monthId)){S.monthId=sel.monthId;S.week=sel.week||0;syncCalToPlan();return;}
   var dated=getMonths().filter(function(m){return m.start;}),ended=dated.filter(function(m){return monthEnd(m)<t;});
   ended.sort(function(x,y){return x.start<y.start?-1:1;});dated.sort(function(x,y){return x.start<y.start?-1:1;});
-  var l=ended.length?ended[ended.length-1]:(dated[0]||getMonths()[0]);S.monthId=l.id;S.week=0;
+  var l=ended.length?ended[ended.length-1]:(dated[0]||getMonths()[0]);S.monthId=l.id;S.week=0;syncCalToPlan();
 }
+function syncCalToPlan(){var m=getMonth(S.monthId);if(m&&m.start)S.calWeek=weekMonday(addDays(m.start,S.week*7));}

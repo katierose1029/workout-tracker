@@ -71,6 +71,9 @@ function viewTraining(){
   if(pastEnd){
     h+='<div class="banner"><b>'+esc(latest.label)+' has ended.</b> Add your next month to keep logging.<div style="margin-top:8px"><button class="btn primary sm" data-act="newmonth">Start next month</button></div></div>';
   }
+  if(S.outOfPlan){
+    return h+'<div class="card"><b>No workout plan for this week.</b><p class="muted small" style="margin:6px 0 0">Your plan doesn\u2019t cover the week of '+esc(fmtD(weekSunday(S.calWeek)))+', so nothing is shown or marked. Use \u2039 \u203a or \u201cThis week\u201d above to go back'+(pastEnd?', or add your next month.':'.')+'</p></div>';
+  }
   h+=weekChips(m);
   h+='<div class="strip" role="group" aria-label="Day of week">';
   for(var j=0;j<7;j++){
@@ -305,7 +308,7 @@ MODALS['rm']=function(M){
 };
 
 /* ---------- actions ---------- */
-ACTIONS['calweek']=function(el,v){S.calWeek=(v==='today')?weekMonday(todayISO()):addDays(S.calWeek,7*(+v));S.dayIdx=S.mobDay=(S.calWeek===weekMonday(todayISO())?wdIndex(todayISO()):WEEK_ORDER[0]);render();};
+ACTIONS['calweek']=function(el,v){S.calWeek=(v==='today')?weekMonday(todayISO()):addDays(S.calWeek,7*(+v));S.dayIdx=S.mobDay=(S.calWeek===weekMonday(todayISO())?wdIndex(todayISO()):WEEK_ORDER[0]);syncPlanToCal();render();};
 ACTIONS['day']=function(el,v){S.dayIdx=+v;render();};
 ACTIONS['setmob']=function(el,v){S.meta.mob=S.meta.mob||{};S.meta.mob[S.calWeek]=(v==='1');persistMeta();render();};
 ACTIONS['mobday']=function(el,v){S.mobDay=+v;render();};
@@ -393,5 +396,5 @@ CHANGES['pickwo']=function(t){
   }else render();
 };
 CHANGES['cycday']=function(t){var cv=parseInt(t.value,10);if(cv>0){var pd3=dayDate(S.calWeek,isMob(S.calWeek)?S.mobDay:S.dayIdx);S.meta.cycle=S.meta.cycle||{};S.meta.cycle[pd3]=cv;persistMeta();render();}};
-CHANGES['jumpdate']=function(t){if(t.value){S.calWeek=weekMonday(t.value);S.dayIdx=S.mobDay=wdIndex(t.value);render();}};
+CHANGES['jumpdate']=function(t){if(t.value){S.calWeek=weekMonday(t.value);S.dayIdx=S.mobDay=wdIndex(t.value);syncPlanToCal();render();}};
 CHANGES['sub-scope']=function(t){S.modal.scope=t.value;};

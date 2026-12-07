@@ -90,7 +90,7 @@ function viewProgress(){
   return h;
 }
 
-ACTIONS['gomonth']=function(el,v){S.monthId=v;S.week=0;S.tab='month';saveSel();render();window.scrollTo(0,0);};
+ACTIONS['gomonth']=function(el,v){setPlanWeek(v,0);S.tab='month';render();window.scrollTo(0,0);};
 ACTIONS['metric']=function(el,v){S.metric=v;render();};
 ACTIONS['pmetric']=function(el,v){S.pmetric=v;render();};
 ACTIONS['pickex']=function(el,v){S.exKey=v;render();};
