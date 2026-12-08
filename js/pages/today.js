@@ -52,7 +52,8 @@ function cycleCard(){
     +(ph?'<button class="vlink find sm" style="margin:0" data-act="cycplus">+1 Day</button>':'')+'</div>'
     +'<div class="seg" style="margin-top:8px" role="group" aria-label="Cycle phase">'+['m','f','o','l'].map(function(k){return '<button class="chip" data-act="setphase" data-v="'+k+'" aria-pressed="'+(!!ph&&ph.k===k)+'">'+PH[k].n+'</button>';}).join('')+'</div>';
   if(ph){
-    h+=phaseInfo(ph.k)+'<div class="muted small" style="margin-top:6px"><b>Day '+ph.day+'</b>'+(ph.day>40?' \u00b7 past Day 40. Pick Day 1 when a new cycle begins.':'')+' \u00b7 '+(own?'Set for this day.':'Counted from '+esc(fmtD(ph.from))+'.')+' It counts up automatically.'+(own?' <button class="vlink find sm" style="margin:0 0 0 6px" data-act="clearphase">Clear</button>':'')+'</div>';
+    h+=phaseInfo(ph.k);
+    if(own||ph.day>40)h+='<div class="muted small" style="margin-top:6px">'+(ph.day>40?'Past Day 40. Pick Day 1 when a new cycle begins.':'')+(own?' <button class="vlink find sm" style="margin:0 0 0 6px" data-act="clearphase">Clear</button>':'')+'</div>';
   }else h+='<div class="muted small" style="margin-top:8px">Pick today\u2019s cycle day (1\u201340) and the app counts forward on its own. This is just a note for you and never changes your plan.</div>';
   return h+'</section>';
 }
