@@ -84,3 +84,7 @@ button.vlink{background:none;cursor:pointer;font-family:inherit}
 .edss{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px 2px}
 .edss.on{background:var(--surface2);border-left:4px solid var(--accent);border-radius:8px;padding:4px 6px 4px 8px}
 .edss .sel{min-height:36px;max-width:60vw}
+
+.extoggle{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.extoggle .chev{width:14px;color:var(--muted);flex:none}
+.ex.collapsed{padding-bottom:12px}

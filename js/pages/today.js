@@ -123,6 +123,9 @@ function viewLift(m){
     if(isRemoved(m,sess,def.k,k)){removed.push({k:k,n:sn||e.n,mine:!!(sess.rm&&sess.rm[k]===true)});return;}
     items.push({e:ee,k:k,bb:bb,ss:!!e.ss});
   });
+  S.exKeys=items.map(function(it){return it.k;});
+  var allClosed=items.length>0&&items.every(function(it){return S.exClosed&&S.exClosed[exCollapseKey(it.k)];});
+  if(items.length>1)h+='<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="vlink find sm" style="margin:0" data-act="excollapseall" data-v="'+(allClosed?'0':'1')+'">'+(allClosed?'Expand all':'Collapse all')+'</button></div>';
   ssGroups(items,function(it){return ssIsLinked(m.id,def.k,it);}).forEach(function(g){
     if(g.length===1){h+=exCard(g[0].e,g[0].k,g[0].bb,sess,hist,key,{hasNext:g[0]!==items[items.length-1]});return;}
     h+='<section class="ssgroup" aria-label="Superset"><div class="sshead"><b>Superset</b></div>';
@@ -167,8 +170,12 @@ function exCard(e,k,base,sess,hist,sessionKey,o){
   var best=0;past.forEach(function(x){best=Math.max(best,topWeight(x.sets));});
   n=recallCount(e.s,sets.length,last);
   var mine=sets.filter(setIsDone),isPR=best>0&&mine.length&&topWeight(mine)>best;
-  var h='<article class="ex" data-ex="'+esc(k)+'"><div class="row between"><h3>'+(o.label?'<span class="sslabel">'+o.label+'</span>':'')+esc(e.n)+'</h3>'+(isPR?'<span class="pr">New best</span>':'')+'</div>'
-    +'<div class="meta">'+e.s+' sets'+(repsText(e)?' \u00b7 '+esc(repsText(e)):'')+(isTimed(e)?' \u00b7 '+timedDur(e)+'s timer':(unit!=='reps'&&!e.t?' \u00b7 '+unit:''))+'</div>'+vlink(e.n,false)+' <button class="vlink find" data-act="sub" data-ex="'+esc(k)+'">\u21c4 Substitute</button> <button class="vlink find" data-act="rm" data-ex="'+esc(k)+'">\u2715 Remove</button>'
+  var ck=exCollapseKey(k),closed=!!(S.exClosed&&S.exClosed[ck]);
+  var h='<article class="ex'+(closed?' collapsed':'')+'" data-ex="'+esc(k)+'"><div class="row between"><h3><button class="extoggle" data-act="extoggle" data-ex="'+esc(k)+'" aria-expanded="'+(!closed)+'"><span class="chev" aria-hidden="true">'+(closed?'\u25b8':'\u25be')+'</span>'+(o.label?'<span class="sslabel">'+o.label+'</span>':'')+esc(e.n)+'</button></h3>'
+    +(closed?'<span class="muted small">'+mine.length+'/'+n+' sets'+(mine.length>=n&&n?' \u2713':'')+'</span>':'')+(isPR?'<span class="pr">New best</span>':'')+'</div>'
+    ;
+  if(closed)return h+'</article>';
+  h+='<div class="meta">'+e.s+' sets'+(repsText(e)?' \u00b7 '+esc(repsText(e)):'')+(isTimed(e)?' \u00b7 '+timedDur(e)+'s timer':(unit!=='reps'&&!e.t?' \u00b7 '+unit:''))+'</div>'+vlink(e.n,false)+' <button class="vlink find" data-act="sub" data-ex="'+esc(k)+'">\u21c4 Substitute</button> <button class="vlink find" data-act="rm" data-ex="'+esc(k)+'">\u2715 Remove</button>'
     +(e.planned?'<div class="subnote">Substituted for '+esc(e.planned)+' <button data-act="unsub" data-ex="'+esc(k)+'">Undo</button></div>':'');
   if(last)h+='<div class="last">Last time '+(last.date?fmtD(last.date)+': ':': ')+esc(fmtSets(last.sets))+' <button data-act="uselast" data-ex="'+esc(k)+'" data-base="'+esc(base)+'">Use last</button></div>';
   h+=sugLine(last,k,base,unit);
@@ -430,3 +437,14 @@ CHANGES['pickwo']=function(t){
 CHANGES['cycday']=function(t){var cv=parseInt(t.value,10);if(cv>0){var pd3=dayDate(S.calWeek,isMob(S.calWeek)?S.mobDay:S.dayIdx);S.meta.cycle=S.meta.cycle||{};S.meta.cycle[pd3]=cv;persistMeta();render();}};
 CHANGES['jumpdate']=function(t){if(t.value){S.calWeek=weekMonday(t.value);S.dayIdx=S.mobDay=wdIndex(t.value);syncPlanToCal();render();}};
 CHANGES['sub-scope']=function(t){S.modal.scope=t.value;};
+
+/* Collapse an exercise to focus on one at a time. Remembered per date while the app is open. */
+function exCollapseKey(k){return dayDate(S.calWeek,S.dayIdx)+'|'+k;}
+ACTIONS['extoggle']=function(el,v){
+  var k=el.getAttribute('data-ex'),ck=exCollapseKey(k);S.exClosed=S.exClosed||{};
+  if(S.exClosed[ck])delete S.exClosed[ck];else S.exClosed[ck]=true;render();
+};
+ACTIONS['excollapseall']=function(el,v){
+  S.exClosed=S.exClosed||{};
+  (S.exKeys||[]).forEach(function(k){if(v==='1')S.exClosed[exCollapseKey(k)]=true;else delete S.exClosed[exCollapseKey(k)];});render();
+};
