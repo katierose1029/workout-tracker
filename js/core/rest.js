@@ -4,6 +4,20 @@
 var REST_MIN=15,REST_MAX=90,REST_STEP=15,REST_DEFAULT=60;
 var REST_OPTIONS=[15,30,45,60,75,90];
 var restTick=null;
+/* Timed movements (planks, holds, wall sits): you still log lb and reps, and a timer button counts the hold. */
+var TIMED_OPTIONS=[15,20,30,45,60,90,120];
+function isTimed(e){return !!(e&&(e.timed||e.u==='sec'));}
+function snapTimed(sec){
+  var n=num(sec);if(!(n>0))return 30;
+  var best=TIMED_OPTIONS[0];TIMED_OPTIONS.forEach(function(o){if(Math.abs(o-n)<Math.abs(best-n))best=o;});
+  return best;
+}
+/* Length of the timer for a timed movement: its saved "d", else the seconds in an older "30 sec" range, else 30. */
+function timedDur(e){
+  if(e&&e.d)return snapTimed(e.d);
+  var m=e&&/(\d+)\s*(?:sec|s\b)/i.exec(String(e.t||''));
+  return snapTimed(m?m[1]:30);
+}
 
 /* Snap any number of seconds to the nearest allowed value (15..90, step 15). */
 function clampRest(sec){
@@ -32,9 +46,9 @@ function restBeep(){
     o.start();o.stop(ctx.currentTime+0.35);o.onended=function(){try{ctx.close();}catch(e){}};
   }catch(e){}
 }
-function startRest(base,name,sec){
-  sec=clampRest(sec);
-  S.timer={base:base,name:name,secs:sec,end:Date.now()+sec*1000,done:false};
+function startRest(base,name,sec,work){
+  sec=work?snapTimed(sec):clampRest(sec);
+  S.timer={base:base,name:name,secs:sec,end:Date.now()+sec*1000,done:false,work:!!work};
   if(restTick)clearInterval(restTick);
   restTick=setInterval(tickRest,250);
   render();
@@ -60,6 +74,6 @@ function timerBar(){
   var T=S.timer;if(!T)return '';
   var left=restLeft();
   return '<div class="resttimer'+(T.done?' done':'')+'" role="timer" aria-live="off"><div class="restfill"><i id="restbar" style="width:'+(T.done?0:Math.round(left/T.secs*100))+'%"></i></div>'
-    +'<div class="restrow"><div><div class="small">'+(T.done?'Rest over. Next set!':'Rest · '+esc(T.name))+'</div><b id="resttime">'+(T.done?'0:00':fmtClock(left))+'</b></div>'
+    +'<div class="restrow"><div><div class="small">'+(T.done?(T.work?'Time! Log your reps.':'Rest over. Next set!'):(T.work?'Hold · ':'Rest · ')+esc(T.name))+'</div><b id="resttime">'+(T.done?'0:00':fmtClock(left))+'</b></div>'
     +'<div class="row" style="gap:6px">'+(T.done?'':'<button class="btn sm" data-act="restadd">+15s</button>')+'<button class="btn sm" data-act="reststop">'+(T.done?'Dismiss':'Skip')+'</button></div></div></div>';
 }
