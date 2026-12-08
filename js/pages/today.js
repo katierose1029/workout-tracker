@@ -60,8 +60,7 @@ function cycleCard(){
 function todayHeader(){
   var mob=isMob(S.calWeek),d=mob?S.mobDay:S.dayIdx,h='<header class="top"><div><h1>'+esc(fmtLong(dayDate(S.calWeek,d)))+'</h1>';
   if(mob)return h+'<div class="sub">Mobility week</div></div></header>';
-  var m=getMonth(S.monthId);if(S.week>=m.weeks)S.week=0;
-  return h+'<div class="sub">'+esc(m.label)+' \u00b7 Week '+(S.week+1)+'</div></div><select class="sel" aria-label="Month" data-act="selmonth">'+monthOptions(m.id)+'</select></header>';
+  return h+'</div></header>';
 }
 function viewToday(){
   return todayHeader()+weekModeCard()+(isMob(S.calWeek)?viewMobility():viewTraining());
@@ -82,7 +81,6 @@ function viewTraining(){
   if(S.outOfPlan){
     return h+'<div class="card"><b>No workout plan for this week.</b><p class="muted small" style="margin:6px 0 0">Your plan doesn\u2019t cover the week of '+esc(fmtD(weekSunday(S.calWeek)))+', so nothing is shown or marked. Use \u2039 \u203a or \u201cThis week\u201d above to go back'+(pastEnd?', or add your next month.':'.')+'</p></div>';
   }
-  h+=weekChips(m);
   h+='<div class="strip" role="group" aria-label="Day of week">';
   for(var j=0;j<7;j++){
     var d=WEEK_ORDER[j],li=contentAt(d),st=dayStatusFor(monthAt(d),S.week,d),dd=dayDate(S.calWeek,d),col=li>=0?DAYS[li].col:'var(--c-rest)';
@@ -91,7 +89,7 @@ function viewTraining(){
       +'<span class="wd">'+WD3[d]+'</span><span class="dn">'+(dd?parseISO(dd).getDate():(d+1))+'</span><span class="pip"></span><span class="lb">'+(li>=0?DAYS[li].short:'Rest')+'</span>'+ticksHTML(st==='done'||st==='restdone',(mobSess(S.calWeek,d,false)||{}).done)+'</button>';
   }
   h+='</div>';
-  h+=workoutPicker()+monthPicker();
+  h+=workoutPicker();
   var dm=monthAt(S.dayIdx);
   h+=liIdx()>=0?viewLift(dm):viewRest(dm);
   return h;
@@ -104,16 +102,9 @@ function workoutPicker(){
     +'<select id="pickwo" class="sel" style="width:100%;margin-top:6px;font-size:14px;padding-left:8px;padding-right:4px" data-f="pickwo" aria-label="Workout for this day">'+opts+'</select></section>';
 }
 
-function monthPicker(){
-  var def=getMonth(S.monthId),date=dayDate(S.calWeek,S.dayIdx),ov=(S.meta.dayMonth||{})[date],cur=monthAt(S.dayIdx).id;
-  var opts=getMonths().map(function(x){return '<option value="'+x.id+'"'+(x.id===cur?' selected':'')+'>'+esc(x.label)+(x.id===def.id?' (this week\u2019s default)':'')+'</option>';}).join('');
-  return '<section class="card" style="margin-bottom:12px"><label class="small muted" for="pickmonth">Program month for '+esc(WD[S.dayIdx])+' '+esc(fmtD(date))+'</label>'
-    +'<select id="pickmonth" class="sel" style="width:100%;margin-top:6px;font-size:14px;padding-left:8px;padding-right:4px" data-f="pickmonth" aria-label="Program month for this day">'+opts+'</select>'
-    +'<div class="muted small" style="margin-top:6px">'+(ov&&ov!==def.id?'Using '+esc(getMonth(ov).label)+' for this day only.':'Pick another month to use its workout for this day only.')+'</div></section>';
-}
 function viewLift(m){
   var d=liIdx(),def=DAYS[d],day=m.days[def.k],key=sessKey(S.week,d),sess=getSess(m.id,key,false)||{};
-  var h='<section class="dayhead" style="--pc:'+def.col+'"><h2>'+esc(def.name)+'</h2><div class="muted small">'+esc(def.sub)+(day&&day.title?' \u00b7 '+esc(day.title):'')+'</div><button class="vlink find" style="margin-top:8px" data-act="moveday">\u21c5 Change day</button></section>';
+  var h='<section class="dayhead" style="--pc:'+def.col+'"><h2>'+esc(def.name)+'</h2><div class="muted small">'+esc(def.sub)+'</div><button class="vlink find" style="margin-top:8px" data-act="moveday">\u21c5 Change day</button></section>';
   if(!day||!day.ex||!day.ex.length){
     return h+'<div class="card"><p style="margin:0 0 10px"><b>No '+esc(def.name.toLowerCase())+' session in '+esc(m.label)+'.</b></p><p class="muted small" style="margin:0 0 12px">This month\u2019s plan doesn\u2019t include this day. You can add your own exercises.</p><button class="btn primary" data-act="edit" data-v="'+def.k+'">Add exercises</button></div>';
   }
@@ -132,6 +123,9 @@ function viewLift(m){
     if(isRemoved(m,sess,def.k,k)){removed.push({k:k,n:sn||e.n,mine:!!(sess.rm&&sess.rm[k]===true)});return;}
     items.push({e:ee,k:k,bb:bb,ss:!!e.ss});
   });
+  S.exKeys=items.map(function(it){return it.k;});
+  var allClosed=items.length>0&&items.every(function(it){return S.exClosed&&S.exClosed[exCollapseKey(it.k)];});
+  if(items.length>1)h+='<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="vlink find sm" style="margin:0" data-act="excollapseall" data-v="'+(allClosed?'0':'1')+'">'+(allClosed?'Expand all':'Collapse all')+'</button></div>';
   ssGroups(items,function(it){return ssIsLinked(m.id,def.k,it);}).forEach(function(g){
     if(g.length===1){h+=exCard(g[0].e,g[0].k,g[0].bb,sess,hist,key,{hasNext:g[0]!==items[items.length-1]});return;}
     h+='<section class="ssgroup" aria-label="Superset"><div class="sshead"><b>Superset</b></div>';
@@ -176,8 +170,12 @@ function exCard(e,k,base,sess,hist,sessionKey,o){
   var best=0;past.forEach(function(x){best=Math.max(best,topWeight(x.sets));});
   n=recallCount(e.s,sets.length,last);
   var mine=sets.filter(setIsDone),isPR=best>0&&mine.length&&topWeight(mine)>best;
-  var h='<article class="ex" data-ex="'+esc(k)+'"><div class="row between"><h3>'+(o.label?'<span class="sslabel">'+o.label+'</span>':'')+esc(e.n)+'</h3>'+(isPR?'<span class="pr">New best</span>':'')+'</div>'
-    +'<div class="meta">'+e.s+' sets'+(repsText(e)?' \u00b7 '+esc(repsText(e)):'')+(isTimed(e)?' \u00b7 '+timedDur(e)+'s timer':(unit!=='reps'&&!e.t?' \u00b7 '+unit:''))+'</div>'+vlink(e.n,false)+' <button class="vlink find" data-act="sub" data-ex="'+esc(k)+'">\u21c4 Substitute</button> <button class="vlink find" data-act="rm" data-ex="'+esc(k)+'">\u2715 Remove</button>'
+  var ck=exCollapseKey(k),closed=!!(S.exClosed&&S.exClosed[ck]);
+  var h='<article class="ex'+(closed?' collapsed':'')+'" data-ex="'+esc(k)+'"><div class="row between"><h3><button class="extoggle" data-act="extoggle" data-ex="'+esc(k)+'" aria-expanded="'+(!closed)+'"><span class="chev" aria-hidden="true">'+(closed?'\u25b8':'\u25be')+'</span>'+(o.label?'<span class="sslabel">'+o.label+'</span>':'')+esc(e.n)+'</button></h3>'
+    +(closed?'<span class="muted small">'+mine.length+'/'+n+' sets'+(mine.length>=n&&n?' \u2713':'')+'</span>':'')+(isPR?'<span class="pr">New best</span>':'')+'</div>'
+    ;
+  if(closed)return h+'</article>';
+  h+='<div class="meta">'+e.s+' sets'+(repsText(e)?' \u00b7 '+esc(repsText(e)):'')+(isTimed(e)?' \u00b7 '+timedDur(e)+'s timer':(unit!=='reps'&&!e.t?' \u00b7 '+unit:''))+'</div>'+vlink(e.n,false)+' <button class="vlink find" data-act="sub" data-ex="'+esc(k)+'">\u21c4 Substitute</button> <button class="vlink find" data-act="rm" data-ex="'+esc(k)+'">\u2715 Remove</button>'
     +(e.planned?'<div class="subnote">Substituted for '+esc(e.planned)+' <button data-act="unsub" data-ex="'+esc(k)+'">Undo</button></div>':'');
   if(last)h+='<div class="last">Last time '+(last.date?fmtD(last.date)+': ':': ')+esc(fmtSets(last.sets))+' <button data-act="uselast" data-ex="'+esc(k)+'" data-base="'+esc(base)+'">Use last</button></div>';
   h+=sugLine(last,k,base,unit);
@@ -439,3 +437,14 @@ CHANGES['pickwo']=function(t){
 CHANGES['cycday']=function(t){var cv=parseInt(t.value,10);if(cv>0){var pd3=dayDate(S.calWeek,isMob(S.calWeek)?S.mobDay:S.dayIdx);S.meta.cycle=S.meta.cycle||{};S.meta.cycle[pd3]=cv;persistMeta();render();}};
 CHANGES['jumpdate']=function(t){if(t.value){S.calWeek=weekMonday(t.value);S.dayIdx=S.mobDay=wdIndex(t.value);syncPlanToCal();render();}};
 CHANGES['sub-scope']=function(t){S.modal.scope=t.value;};
+
+/* Collapse an exercise to focus on one at a time. Remembered per date while the app is open. */
+function exCollapseKey(k){return dayDate(S.calWeek,S.dayIdx)+'|'+k;}
+ACTIONS['extoggle']=function(el,v){
+  var k=el.getAttribute('data-ex'),ck=exCollapseKey(k);S.exClosed=S.exClosed||{};
+  if(S.exClosed[ck])delete S.exClosed[ck];else S.exClosed[ck]=true;render();
+};
+ACTIONS['excollapseall']=function(el,v){
+  S.exClosed=S.exClosed||{};
+  (S.exKeys||[]).forEach(function(k){if(v==='1')S.exClosed[exCollapseKey(k)]=true;else delete S.exClosed[exCollapseKey(k)];});render();
+};

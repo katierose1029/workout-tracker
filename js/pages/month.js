@@ -59,6 +59,7 @@ function viewMonth(){
   h+='<h2 style="font-size:20px;margin:18px 0 8px">Workout Plan</h2>';
   h+='<div class="card" style="margin-bottom:8px"><label class="small muted" for="pickcur">The month I am in</label>'
     +'<select id="pickcur" class="sel" style="width:100%;margin-top:6px" data-act="selmonth" aria-label="Program month">'+monthOptions(m.id)+'</select></div>';
+  h+=monthPicker();
   DAYS.forEach(function(def,i){
     var day=m.days[def.k];
     h+='<details class="card" style="margin-top:8px"'+(S.open['pl'+def.k]?' open':'')+' data-det="pl'+def.k+'"><summary><span><b>'+WD[i]+'</b> \u00b7 '+esc(def.name)+'</span></summary><div class="inner">';
@@ -77,3 +78,11 @@ ACTIONS['opendate']=function(el,v){
   S.calWeek=weekMonday(v);S.dayIdx=S.mobDay=wdIndex(v);syncPlanToCal();S.tab='today';render();window.scrollTo(0,0);
 };
 ACTIONS['calmonth']=function(el,v){S.calMonth=shiftYM(S.calMonth||todayISO().slice(0,7),+v);render();};
+
+function monthPicker(){
+  var def=getMonth(S.monthId),date=dayDate(S.calWeek,S.dayIdx),ov=(S.meta.dayMonth||{})[date],cur=monthAt(S.dayIdx).id;
+  var opts=getMonths().map(function(x){return '<option value="'+x.id+'"'+(x.id===cur?' selected':'')+'>'+esc(x.label)+(x.id===def.id?' (this week\u2019s default)':'')+'</option>';}).join('');
+  return '<section class="card" style="margin-bottom:12px"><label class="small muted" for="pickmonth">Program month for '+esc(WD[S.dayIdx])+' '+esc(fmtD(date))+'</label>'
+    +'<select id="pickmonth" class="sel" style="width:100%;margin-top:6px;font-size:14px;padding-left:8px;padding-right:4px" data-f="pickmonth" aria-label="Program month for this day">'+opts+'</select>'
+    +'<div class="muted small" style="margin-top:6px">'+(ov&&ov!==def.id?'Using '+esc(getMonth(ov).label)+' for this day only.':'Pick another month to use its workout for this day only.')+'</div></section>';
+}

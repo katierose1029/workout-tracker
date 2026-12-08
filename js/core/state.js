@@ -2,10 +2,10 @@
 'use strict';
 /* ---------- constants ---------- */
 var DAYS=[
-  {k:'push',  name:'Upper Body Push', full:'Upper Body Push (Shoulders, Triceps & Chest Focused)', sub:'Shoulders, triceps & chest focused', short:'Push',  col:'var(--c-push)'},
-  {k:'quads', name:'Lower Body Push', full:'Lower Body Push (Quads Focused)',                    sub:'Quads focused',                      short:'Quads', col:'var(--c-quads)'},
-  {k:'pull',  name:'Upper Body Pull', full:'Upper Body Pull (Bicep & Back Focused)',             sub:'Biceps & back focused',              short:'Pull',  col:'var(--c-pull)'},
-  {k:'glutes',name:'Lower Body Pull', full:'Lower Body Pull (Hamstring & Glutes Focused)',       sub:'Hamstrings & glutes focused',        short:'Glutes',col:'var(--c-glutes)'}
+  {k:'push',  name:'Upper Body Push', full:'Upper Body Push (Shoulders, Triceps & Chest Focused)', sub:'Shoulders, Triceps & Chest Focused', short:'Push',  col:'var(--c-push)'},
+  {k:'quads', name:'Lower Body Push', full:'Lower Body Push (Quads Focused)',                    sub:'Quads Focused',                      short:'Quads', col:'var(--c-quads)'},
+  {k:'pull',  name:'Upper Body Pull', full:'Upper Body Pull (Biceps & Back Focused)',             sub:'Biceps & Back Focused',              short:'Pull',  col:'var(--c-pull)'},
+  {k:'glutes',name:'Lower Body Pull', full:'Lower Body Pull (Hamstrings & Glutes Focused)',       sub:'Hamstrings & Glutes Focused',        short:'Glutes',col:'var(--c-glutes)'}
 ];
 var WD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 var WD3=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
