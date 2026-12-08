@@ -18,6 +18,7 @@ function viewSettings(){
   h+='<div class="card stack" style="margin-top:12px"><div><b>Plan start date</b><p class="muted small" style="margin:4px 0 0">The week Month 1, Week 1 begins (weeks run Sunday to Saturday). Later months follow in order. Your logs stay with their month, so moving this never loses anything. Pick any day and it snaps to that week.</p></div><input type="date" class="field" data-f="planstart" value="'+esc(weekSunday(S.meta.planStart||firstPlanStart()))+'" aria-label="Plan start date"></div>';
   h+='<div class="card stack" style="margin-top:12px"><div><b>Months</b><p class="muted small" style="margin:4px 0 0">Add a new month when your next plan arrives. It starts as a copy of a month you pick, and you can edit any exercise.</p></div><button class="btn primary" data-act="newmonth">Start a new month</button></div>';
   h+='<div class="card stack" style="margin-top:12px"><div><b>Appearance</b></div><div class="row wrap">'+[['auto','Match device'],['light','Light'],['dark','Dark']].map(function(x){return '<button class="chip" data-act="theme" data-v="'+x[0]+'" aria-pressed="'+(S.theme===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></div>';
+  h+='<div class="card stack" style="margin-top:12px"><div><b>Timer sound</b><p class="muted small" style="margin:4px 0 0">Volume of the chime when a rest or hold timer finishes. Saved on this device.</p></div><div class="row wrap">'+[['off','Off'],['low','Low'],['medium','Medium'],['high','High']].map(function(x){return '<button class="chip" data-act="chime" data-v="'+x[0]+'" aria-pressed="'+(chimeLevel()===x[0])+'">'+x[1]+'</button>';}).join('')+'<button class="btn sm" data-act="chimetest">Test</button></div></div>';
   if(window.AppBackend&&window.AppBackend.configured&&Store.db){h+='<div class="card stack" style="margin-top:12px"><div><b>Account</b><p class="muted small" style="margin:4px 0 0">Your logs sync to your account.</p></div><button class="btn" data-act="signout">Sign out</button></div>';}
   var m=getMonth(S.monthId);
   h+='<div class="card stack" style="margin-top:12px"><div><b>Clear '+esc(m.label)+'</b><p class="muted small" style="margin:4px 0 0">Removes every set and note you logged in this month. The plan stays.</p></div><button class="btn danger" data-act="clearmonth">Clear this month\u2019s logs</button></div>';
@@ -78,6 +79,8 @@ function setTheme(v){
 ACTIONS['cycleon']=function(el,v){S.meta.cycleOn=(v==='1');persistMeta();render();};
 ACTIONS['clearcycle']=function(el,v){S.modal={type:'confirm',title:'Clear cycle entries?',text:'This removes every cycle phase you have recorded. It can\u2019t be undone.',yes:'Clear entries',run:function(){S.meta.cycle={};persistMeta();S.modal=null;render();toast('Cycle entries cleared');}};render();};
 ACTIONS['theme']=function(el,v){setTheme(v);};
+ACTIONS['chime']=function(el,v){try{localStorage.setItem('ppw1:chime',v);}catch(e){}render();restBeep();};
+ACTIONS['chimetest']=function(el,v){restBeep();};
 ACTIONS['signout']=function(el,v){if(window.AppBackend){AppBackend.signOut().then(function(){location.reload();});}};
 ACTIONS['exportjson']=function(el,v){exportJSON();};
 ACTIONS['exportcsv']=function(el,v){exportCSV();};
