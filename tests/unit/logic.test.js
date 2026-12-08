@@ -353,3 +353,11 @@ describe('timed movements', () => {
     assert.strictEqual(a.snapTimed(500), 120);
   });
 });
+
+describe('timed reps text', () => {
+  test('hides an old "30 sec" range on timed movements only', () => {
+    assert.strictEqual(a.repsText({ u: 'sec', t: '30 sec' }), '');
+    assert.strictEqual(a.repsText({ timed: true, t: '12-15' }), '12-15');
+    assert.strictEqual(a.repsText({ u: 'reps', t: '15 reps' }), '15 reps');
+  });
+});

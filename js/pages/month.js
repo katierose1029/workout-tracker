@@ -24,7 +24,7 @@ function viewMonth(){
   DAYS.forEach(function(def,i){
     var day=m.days[def.k];
     h+='<details class="card" style="margin-top:8px"'+(S.open['pl'+def.k]?' open':'')+' data-det="pl'+def.k+'"><summary><span><b>'+WD[i]+'</b> \u00b7 '+esc(def.name)+'</span></summary><div class="inner">';
-    if(day&&day.ex.length){h+='<ul class="plist">'+day.ex.map(function(e){return '<li><span>'+esc(e.n)+'</span><span class="muted">'+e.s+'\u00d7'+(e.t?esc(e.t.replace(' reps','')):(isTimed(e)?'reps':(e.u||'reps')))+(isTimed(e)?' \u23f1'+timedDur(e)+'s':'')+'</span></li>';}).join('')+'</ul>';}
+    if(day&&day.ex.length){h+='<ul class="plist">'+day.ex.map(function(e){return '<li><span>'+esc(e.n)+'</span><span class="muted">'+e.s+'\u00d7'+(repsText(e)?esc(repsText(e).replace(' reps','')):(isTimed(e)?'reps':(e.u||'reps')))+(isTimed(e)?' \u23f1'+timedDur(e)+'s':'')+'</span></li>';}).join('')+'</ul>';}
     else h+='<p class="muted small">Not in this month\u2019s plan.</p>';
     h+='<div style="margin-top:8px"><button class="btn sm" data-act="edit" data-v="'+def.k+'">Edit exercises</button></div></div></details>';
   });

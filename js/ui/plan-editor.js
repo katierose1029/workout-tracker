@@ -2,7 +2,7 @@
 'use strict';
 function openEdit(dayKey){
   var m=getMonth(S.monthId),day=m.days[dayKey]||{title:'',ex:[]},def=DAYS.filter(function(d){return d.k===dayKey;})[0];
-  S.modal={type:'edit',dayKey:dayKey,title:'Edit '+def.name,sel:{},msg:null,ex:clone(day.ex||[]).map(function(e){e.v=videoFor(e.n)||'';e._id=++edSeq;if(isTimed(e)){e.d=timedDur(e);e.timed=true;if(/sec/i.test(e.t||''))e.t='';}return e;}),dayTitle:day.title||def.name};render();
+  S.modal={type:'edit',dayKey:dayKey,title:'Edit '+def.name,sel:{},msg:null,ex:clone(day.ex||[]).map(function(e){e.v=videoFor(e.n)||'';e._id=++edSeq;if(isTimed(e)){e.d=timedDur(e);e.timed=true;e.t=repsText(e);}return e;}),dayTitle:day.title||def.name};render();
 }
 function saveEdit(){
   var M=S.modal,m=getMonth(S.monthId);
