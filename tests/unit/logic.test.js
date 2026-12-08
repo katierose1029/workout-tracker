@@ -165,7 +165,7 @@ describe('program and logs', () => {
 
 describe('pages', () => {
   test('every tab has a page, a label and an icon', () => {
-    assert.deepStrictEqual([...a.TABS], ['today', 'month', 'progress', 'settings']);
+    assert.deepStrictEqual([...a.TABS], ['today', 'cycle', 'month', 'progress', 'settings']);
     a.TABS.forEach((id) => {
       assert.strictEqual(typeof a.PAGES[id].view, 'function', id);
       assert.ok(a.PAGES[id].label, id);

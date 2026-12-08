@@ -1,4 +1,4 @@
-/* Today page: week navigation, training day (lifts / active rest), mobility week, cycle card,
+/* Today page: week navigation, training day (lifts / active rest), mobility week,
    exercise substitutions and removals. */
 'use strict';
 PAGES.today={label:'Today',view:viewToday};
@@ -15,8 +15,7 @@ function weekModeCard(){
     +'<div style="text-align:center"><b>Week of '+esc(fmtD(weekSunday(mon)))+'</b><div class="muted small">'+(mon===cur?'This week':(mon<cur?'Past week':'Upcoming week'))+(sug?' · suggested mobility week':'')+'</div></div>'
     +'<button class="btn sm ghost nav" data-act="calweek" data-v="1" aria-label="Next week">›</button></div>'
     +'<div class="row between wrap" style="margin-top:10px"><label class="small muted">Jump to a date <input type="date" class="mini" style="width:150px" data-f="jumpdate" value="'+esc(weekSunday(mon))+'"></label>'+(mon!==cur?'<button class="btn sm" data-act="calweek" data-v="today">This week</button>':'')+'</div>'
-    +'<div class="seg" role="group" aria-label="Week type"><button class="chip" data-act="setmob" data-v="0" aria-pressed="'+(!mob)+'">Training week</button><button class="chip" data-act="setmob" data-v="1" aria-pressed="'+mob+'">Mobility week</button></div>'
-    +'<div class="muted small" style="margin-top:8px">Choose Training week or Mobility week for the week shown. You can switch any week either way.</div></section>';
+    +'<div class="seg" role="group" aria-label="Week type"><button class="chip" data-act="setmob" data-v="0" aria-pressed="'+(!mob)+'">Training week</button><button class="chip" data-act="setmob" data-v="1" aria-pressed="'+mob+'">Mobility week</button></div></section>';
 }
 function mobPicker(mon,d){
   var cur=mobIdx(mon,d);
@@ -31,7 +30,6 @@ function ticksHTML(train,mob){
 function viewMobility(){
   var mon=S.calWeek,d=S.mobDay,t=todayISO(),day=MOB[mobIdx(mon,d)],s=mobSess(mon,d,false)||{},chk=s.chk||{},m=getMonth(S.monthId),h='';
   var done=0;day.i.forEach(function(x){if(chk[x[0]])done++;});
-  h+='<header class="top"><div><h1>'+esc(fmtLong(dayDate(mon,d)))+'</h1><div class="sub">Mobility week</div></div></header>';
   h+='<div class="strip" role="group" aria-label="Day of week">';
   for(var j=0;j<7;j++){
     var i=WEEK_ORDER[j],st=mobDayStatus(mon,i),dd=dayDate(mon,i);
@@ -46,7 +44,6 @@ function viewMobility(){
   return h;
 }
 function cycleCard(){
-  if(!cycleOn())return '';
   var d=isMob(S.calWeek)?S.mobDay:S.dayIdx,date=dayDate(S.calWeek,d),ph=phaseFor(date),own=!!(S.meta.cycle&&S.meta.cycle[date]);
   var h='<section class="card cyc"><div class="row between"><b>Cycle Phase</b><span class="muted small">'+esc(fmtD(date))+'</span></div>';
   var mx=Math.max(40,ph?ph.day:0),opts='<option value="">Select day\u2026</option>';
@@ -59,15 +56,26 @@ function cycleCard(){
   }else h+='<div class="muted small" style="margin-top:8px">Pick today\u2019s cycle day (1\u201340) and the app counts forward on its own. This is just a note for you and never changes your plan.</div>';
   return h+'</section>';
 }
+/* Page title: the date selected in the week strip (opens on today). */
+function todayHeader(){
+  var mob=isMob(S.calWeek),d=mob?S.mobDay:S.dayIdx,h='<header class="top"><div><h1>'+esc(fmtLong(dayDate(S.calWeek,d)))+'</h1>';
+  if(mob)return h+'<div class="sub">Mobility week</div></div></header>';
+  var m=getMonth(S.monthId);if(S.week>=m.weeks)S.week=0;
+  return h+'<div class="sub">'+esc(m.label)+' \u00b7 Week '+(S.week+1)+'</div></div><select class="sel" aria-label="Month" data-act="selmonth">'+monthOptions(m.id)+'</select></header>';
+}
 function viewToday(){
-  return weekModeCard()+cycleCard()+(isMob(S.calWeek)?viewMobility():viewTraining());
+  return todayHeader()+weekModeCard()+(isMob(S.calWeek)?viewMobility():viewTraining());
+}
+/* Cycle Phase tab: works on the date selected on the Today tab. */
+PAGES.cycle={label:'Cycle',view:viewCycle};
+function viewCycle(){
+  var d=isMob(S.calWeek)?S.mobDay:S.dayIdx;
+  return '<header class="top"><div><h1>Cycle Phase</h1><div class="sub">'+esc(fmtLong(dayDate(S.calWeek,d)))+'</div></div></header>'+cycleCard();
 }
 function viewTraining(){
   var m=getMonth(S.monthId),t=todayISO(),h='';
   if(S.week>=m.weeks)S.week=0;
   var latest=latestDated(),inM=monthForDate(t),upcoming=getMonths().some(function(x){return x.start&&x.start>t;}),pastEnd=!inM&&!upcoming&&latest&&t>monthEnd(latest);
-  h+='<header class="top"><div><h1>'+esc(fmtLong(dayDate(S.calWeek,S.dayIdx)))+'</h1><div class="sub">'+esc(m.label)+' \u00b7 Week '+(S.week+1)+'</div></div>'
-    +'<select class="sel" aria-label="Month" data-act="selmonth">'+monthOptions(m.id)+'</select></header>';
   if(pastEnd){
     h+='<div class="banner"><b>'+esc(latest.label)+' has ended.</b> Add your next month to keep logging.<div style="margin-top:8px"><button class="btn primary sm" data-act="newmonth">Start next month</button></div></div>';
   }

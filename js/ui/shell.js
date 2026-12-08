@@ -3,7 +3,7 @@
    click handlers (ACTIONS), input/change handlers (INPUTS/CHANGES) and modals (MODALS). */
 'use strict';
 var PAGES={};    /* tab id -> {label, view} ; TABS sets the order in the tab bar */
-var TABS=['today','month','progress','settings'];
+var TABS=['today','cycle','month','progress','settings'];
 var ACTIONS={};  /* data-act -> function(el, value) */
 var INPUTS={};   /* data-f   -> function(target)  on 'input'  */
 var CHANGES={};  /* data-f   -> function(target)  on 'change' */
@@ -13,7 +13,7 @@ function render(){
   var y=window.scrollY,app=document.getElementById('app'),oldR=document.querySelector('.range'),sl=oldR?oldR.scrollLeft:null,oldS=document.querySelector('.sheet'),st=oldS?oldS.scrollTop:0;
   var body='';
   if(!S.ready)body='<div class="card" role="status" style="margin-top:40px">Loading your logs\u2026</div>';
-  else body=(PAGES[S.tab]||PAGES.today).view();
+  else body=(S.tab==='cycle'&&!cycleOn()?PAGES.today:(PAGES[S.tab]||PAGES.today)).view();
   app.innerHTML='<main>'+body+'</main>'+tabBar()+modalHTML()+timerBar()+(S.toast?'<div class="toast" role="status">'+esc(S.toast)+'</div>':'');
   var nr=document.querySelector('.range');
   if(nr){nr.scrollLeft=(sl==null)?nr.scrollWidth:sl;}
@@ -21,7 +21,7 @@ function render(){
   var ns=document.querySelector('.sheet');if(ns&&st)ns.scrollTop=st;
 }
 function tabBar(){
-  return '<nav class="tabs" aria-label="Sections">'+TABS.map(function(id){
+  return '<nav class="tabs" aria-label="Sections">'+TABS.filter(function(id){return id!=='cycle'||cycleOn();}).map(function(id){
     return '<button data-act="tab" data-v="'+id+'"'+(S.tab===id?' aria-current="page"':'')+'>'+ICON[id]+'<span>'+PAGES[id].label+'</span></button>';}).join('')+'</nav>';
 }
 function toast(msg){S.toast=msg;render();setTimeout(function(){if(S.toast===msg){S.toast='';render();}},2200);}
