@@ -1,11 +1,11 @@
 /* Plan editing shared by Today, Month and Settings: edit a workout day, start a new month. */
 'use strict';
 function openEdit(dayKey){
-  var m=getMonth(S.monthId),day=m.days[dayKey]||{title:'',ex:[]},def=DAYS.filter(function(d){return d.k===dayKey;})[0];
+  var m=monthAt(S.dayIdx),day=m.days[dayKey]||{title:'',ex:[]},def=DAYS.filter(function(d){return d.k===dayKey;})[0];
   S.modal={type:'edit',dayKey:dayKey,title:'Edit '+def.name,sel:{},msg:null,ex:clone(day.ex||[]).map(function(e){e.v=videoFor(e.n)||'';e._id=++edSeq;if(isTimed(e)){e.d=timedDur(e);e.timed=true;e.t=repsText(e);}return e;}),dayTitle:day.title||def.name};render();
 }
 function saveEdit(){
-  var M=S.modal,m=getMonth(S.monthId);
+  var M=S.modal,m=monthAt(S.dayIdx);
   var ex=M.ex.filter(function(e){return String(e.n).trim();}).map(function(e){var o={n:tc(String(e.n).trim()),s:e.s||3,u:'reps'};if(e.timed){o.timed=true;o.d=snapTimed(e.d);}var tt=String(e.t||'').trim();if(tt)o.t=tt;if(e.r)o.r=e.r;if(e.ss)o.ss=true;return o;});
   ex.forEach(function(e,i){if(i===ex.length-1)delete e.ss;});
   S.meta.videos=S.meta.videos||{};

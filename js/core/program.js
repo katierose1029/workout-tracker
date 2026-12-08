@@ -27,6 +27,18 @@ function monthForDate(d){
 function monthEnd(m){return addDays(m.start,m.weeks*7-2);}
 function latestDated(){var ms=getMonths().filter(function(m){return m.start;});ms.sort(function(a,b){return a.start<b.start?-1:1;});return ms[ms.length-1];}
 function contentAt(d){var mp=(S.meta.dayMap||{})[S.calWeek];if(mp&&mp.length===7&&typeof mp[d]==='number')return mp[d];return d<4?d:-1;}
+/* The program month whose workout is used for weekday d of the week on screen: a per-date choice if one was made
+   (S.meta.dayMonth[date]), otherwise the month the week belongs to. */
+function monthForDay(date){
+  var id=(S.meta.dayMonth||{})[date];
+  return (id&&getMonths().some(function(m){return m.id===id;}))?getMonth(id):getMonth(S.monthId);
+}
+function monthAt(d){return monthForDay(dayDate(S.calWeek,d));}
+function setDayMonth(date,id){
+  S.meta.dayMonth=S.meta.dayMonth||{};
+  if(!id||id===S.monthId)delete S.meta.dayMonth[date];else S.meta.dayMonth[date]=id;
+  persistMeta();
+}
 function liIdx(){return contentAt(S.dayIdx);}
 function currentMap(){var a=[];for(var d=0;d<7;d++)a.push(contentAt(d));return a;}
 function labelAt(d){var li=contentAt(d);return li>=0?DAYS[li].name:'Active rest';}

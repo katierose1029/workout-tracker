@@ -77,14 +77,15 @@ function viewTraining(){
   h+=weekChips(m);
   h+='<div class="strip" role="group" aria-label="Day of week">';
   for(var j=0;j<7;j++){
-    var d=WEEK_ORDER[j],li=contentAt(d),st=dayStatusFor(m,S.week,d),dd=dayDate(S.calWeek,d),col=li>=0?DAYS[li].col:'var(--c-rest)';
+    var d=WEEK_ORDER[j],li=contentAt(d),st=dayStatusFor(monthAt(d),S.week,d),dd=dayDate(S.calWeek,d),col=li>=0?DAYS[li].col:'var(--c-rest)';
     var isToday=dd&&dd===t;
     h+='<button class="day'+(isToday?' today':'')+'" style="--pc:'+col+'" data-st="'+st+'" data-act="day" data-v="'+d+'" aria-pressed="'+(S.dayIdx===d)+'" aria-label="'+WD[d]+(dd?' '+fmtD(dd):'')+', '+labelAt(d)+(st==='done'||st==='restdone'?', training done':'')+((mobSess(S.calWeek,d,false)||{}).done?', mobility done':'')+'">'
       +'<span class="wd">'+WD3[d]+'</span><span class="dn">'+(dd?parseISO(dd).getDate():(d+1))+'</span><span class="pip"></span><span class="lb">'+(li>=0?DAYS[li].short:'Rest')+'</span>'+ticksHTML(st==='done'||st==='restdone',(mobSess(S.calWeek,d,false)||{}).done)+'</button>';
   }
   h+='</div>';
-  h+=workoutPicker();
-  h+=liIdx()>=0?viewLift(m):viewRest(m);
+  h+=workoutPicker()+monthPicker();
+  var dm=monthAt(S.dayIdx);
+  h+=liIdx()>=0?viewLift(dm):viewRest(dm);
   return h;
 }
 function workoutPicker(){
@@ -95,6 +96,13 @@ function workoutPicker(){
     +'<select id="pickwo" class="sel" style="width:100%;margin-top:6px;font-size:14px;padding-left:8px;padding-right:4px" data-f="pickwo" aria-label="Workout for this day">'+opts+'</select></section>';
 }
 
+function monthPicker(){
+  var def=getMonth(S.monthId),date=dayDate(S.calWeek,S.dayIdx),ov=(S.meta.dayMonth||{})[date],cur=monthAt(S.dayIdx).id;
+  var opts=getMonths().map(function(x){return '<option value="'+x.id+'"'+(x.id===cur?' selected':'')+'>'+esc(x.label)+(x.id===def.id?' (this week\u2019s default)':'')+'</option>';}).join('');
+  return '<section class="card" style="margin-bottom:12px"><label class="small muted" for="pickmonth">Program month for '+esc(WD[S.dayIdx])+' '+esc(fmtD(date))+'</label>'
+    +'<select id="pickmonth" class="sel" style="width:100%;margin-top:6px;font-size:14px;padding-left:8px;padding-right:4px" data-f="pickmonth" aria-label="Program month for this day">'+opts+'</select>'
+    +'<div class="muted small" style="margin-top:6px">'+(ov&&ov!==def.id?'Using '+esc(getMonth(ov).label)+' for this day only.':'Pick another month to use its workout for this day only.')+'</div></section>';
+}
 function viewLift(m){
   var d=liIdx(),def=DAYS[d],day=m.days[def.k],key=sessKey(S.week,d),sess=getSess(m.id,key,false)||{};
   var h='<section class="dayhead" style="--pc:'+def.col+'"><h2>'+esc(def.name)+'</h2><div class="muted small">'+esc(def.sub)+(day&&day.title?' \u00b7 '+esc(day.title):'')+'</div><button class="vlink find" style="margin-top:8px" data-act="moveday">\u21c5 Change day</button></section>';
@@ -155,7 +163,7 @@ function shownSets(c,k,e){
 function exCard(e,k,base,sess,hist,sessionKey,o){
   o=o||{};
   var rec=(sess.ex&&sess.ex[k])||{},sets=rec.sets||[],unit=isTimed(e)?'reps':(e.u||'reps'),n=e.s;
-  var past=(hist.H[base]||[]).filter(function(x){return x.sk!==sessionKey||x.mid!==S.monthId;});
+  var past=(hist.H[base]||[]).filter(function(x){return x.sk!==sessionKey||x.mid!==monthAt(S.dayIdx).id;});
   var last=lastOf(past,sess);
   var best=0;past.forEach(function(x){best=Math.max(best,topWeight(x.sets));});
   n=recallCount(e.s,sets.length,last);
@@ -215,7 +223,7 @@ function viewRest(m){
 /* ---------- mutations ---------- */
 /* ---------- mutations ---------- */
 function touchSession(create){
-  var m=getMonth(S.monthId),key=sessKeyFor(S.week,S.dayIdx),s=getSess(m.id,key,create);
+  var m=monthAt(S.dayIdx),key=sessKeyFor(S.week,S.dayIdx),s=getSess(m.id,key,create);
   return {m:m,key:key,s:s};
 }
 function subName(m,sess,dayKey,k){
@@ -245,11 +253,11 @@ function subModalHTML(M){
   return h;
 }
 function openSub(k){
-  var m=getMonth(S.monthId),e=exDef(m,k);if(!e)return;
+  var m=monthAt(S.dayIdx),e=exDef(m,k);if(!e)return;
   S.modal={type:'sub',k:k,dayKey:DAYS[liIdx()].k,planned:e.planned||e.n,q:'',scope:'this',custom:''};render();
 }
 function applySub(name){
-  var M=S.modal,m=getMonth(S.monthId),c=touchSession(true);name=tc(String(name||'').trim());if(!name)return;
+  var M=S.modal,m=monthAt(S.dayIdx),c=touchSession(true);name=tc(String(name||'').trim());if(!name)return;
   if(M.scope==='month'){
     S.meta.subs=S.meta.subs||{};var a=S.meta.subs[m.id]=S.meta.subs[m.id]||{},b=a[M.dayKey]=a[M.dayKey]||{};
     b[M.k]={n:name,w:S.week};if(c.s.sub)delete c.s.sub[M.k];persistMeta();
@@ -270,11 +278,11 @@ function plannedFor(m,sess,dayKey){
   return n;
 }
 function openRm(k){
-  var m=getMonth(S.monthId),e=exDef(m,k);if(!e)return;
+  var m=monthAt(S.dayIdx),e=exDef(m,k);if(!e)return;
   S.modal={type:'rm',k:k,dayKey:DAYS[liIdx()].k,name:e.n,scope:'this'};render();
 }
 function applyRm(){
-  var M=S.modal,m=getMonth(S.monthId),c=touchSession(true);
+  var M=S.modal,m=monthAt(S.dayIdx),c=touchSession(true);
   if(M.scope==='month'){
     S.meta.rms=S.meta.rms||{};var a=S.meta.rms[m.id]=S.meta.rms[m.id]||{},b=a[M.dayKey]=a[M.dayKey]||{};
     b[M.k]={w:S.week};if(c.s.rm)delete c.s.rm[M.k];persistMeta();
@@ -408,6 +416,9 @@ CHANGES['mchk']=function(t){var mc=mobSess(S.calWeek,S.mobDay,true);mc.chk=mc.ch
 CHANGES['pickmob']=function(t){
   var pv=parseInt(t.value,10);
     if(MOB[pv]){var mp2=JSON.parse(JSON.stringify(S.meta.mobPick||{}));mp2[S.calWeek+'-d'+S.mobDay]=pv;S.meta.mobPick=mp2;persistMeta();render();toast(MOB[pv].t+' set for '+WD[S.mobDay]);}
+};
+CHANGES['pickmonth']=function(t){
+  setDayMonth(dayDate(S.calWeek,S.dayIdx),t.value);render();
 };
 CHANGES['pickwo']=function(t){
   var want=parseInt(t.value,10);
