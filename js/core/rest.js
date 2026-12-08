@@ -42,16 +42,33 @@ function fmtClock(sec){
 }
 function restLeft(){return S.timer?Math.max(0,(S.timer.end-Date.now())/1000):0;}
 
-function restBeep(){
-  try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}
+/* Completion chime: two soft sine notes at low volume. The AudioContext is created/resumed when a timer is
+   started (a tap), because browsers like iOS Safari keep audio silent if it is first created later on a timer. */
+var CHIME_VOLUME=0.04,restAudio=null;
+function unlockAudio(){
   try{
-    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    var ctx=new AC(),o=ctx.createOscillator(),g=ctx.createGain();
-    o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=0.15;
-    o.start();o.stop(ctx.currentTime+0.35);o.onended=function(){try{ctx.close();}catch(e){}};
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+    if(!restAudio)restAudio=new AC();
+    if(restAudio.state==='suspended')restAudio.resume();
+  }catch(e){restAudio=null;}
+  return restAudio;
+}
+function restBeep(){
+  try{if(navigator.vibrate)navigator.vibrate(120);}catch(e){}
+  try{
+    var ctx=unlockAudio();if(!ctx)return;
+    [660,880].forEach(function(f,i){
+      var t=ctx.currentTime+i*0.18,o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(CHIME_VOLUME,t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.45);
+    });
   }catch(e){}
 }
 function startRest(base,name,sec,work){
+  unlockAudio();
   sec=work?snapTimed(sec):clampRest(sec);
   S.timer={base:base,name:name,secs:sec,end:Date.now()+sec*1000,done:false,work:!!work};
   if(restTick)clearInterval(restTick);
