@@ -32,14 +32,10 @@ function viewMonth(){
   var ym=S.calMonth||(S.calMonth=todayISO().slice(0,7)),m=getMonth(S.monthId),st=calMonthStats(ym),h='',t=todayISO();
   var first=ym+'-01',label=parseISO(first).toLocaleDateString('en-US',{month:'long',year:'numeric'});
   var last=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate(),lead=parseISO(first).getDay();
-  h+='<header class="top"><div><h1>'+esc(label)+'</h1><div class="sub">Following '+esc(m.label)+'</div></div>'
+  h+='<header class="top"><div><h1>'+esc(label)+'</h1></div>'
     +'<div class="row" style="gap:6px"><button class="btn sm ghost nav" data-act="calmonth" data-v="-1" aria-label="Previous month">\u2039</button>'
     +'<button class="btn sm ghost nav" data-act="calmonth" data-v="1" aria-label="Next month">\u203a</button></div></header>';
-  h+='<div class="card" style="margin-bottom:8px"><label class="small muted" for="pickcur">The month I am in</label>'
-    +'<select id="pickcur" class="sel" style="width:100%;margin-top:6px" data-act="selmonth" aria-label="Program month">'+monthOptions(m.id)+'</select>'
-    +'<div class="muted small" style="margin-top:6px">Tap any date to open it. On a day\u2019s page you can pick a different program month for just that day.</div></div>';
-  h+='<div class="stats"><div class="stat"><b>'+st.sess+'<small class="muted" style="font-size:15px"> / '+st.planned+'</small></b><span>Workouts done</span></div>'
-    +'<div class="stat"><b>'+st.sets+'</b><span>Sets logged</span></div><div class="stat"><b>'+(st.vol?fmtNum(st.vol):'\u2013')+'</b><span>Pounds lifted</span></div></div>';
+  h+='<div class="stats"><div class="stat"><b>'+st.sess+'</b><span>Workouts done</span></div></div>';
   h+='<table class="mgrid" aria-label="'+esc(label)+'"><thead><tr>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead><tbody>';
   var cells=[],i;
   for(i=0;i<lead;i++)cells.push(null);
@@ -60,7 +56,9 @@ function viewMonth(){
   }
   h+='</tbody></table><div class="legend">'+DAYS.map(function(x){return '<span><i style="background:'+x.col+'"></i>'+x.short+'</span>';}).join('')+'<span><i style="background:var(--c-rest)"></i>Rest</span></div>';
   // plan preview
-  h+='<h2 style="font-size:20px;margin:18px 0 8px">'+esc(m.label)+' plan</h2>';
+  h+='<h2 style="font-size:20px;margin:18px 0 8px">Workout Plan</h2>';
+  h+='<div class="card" style="margin-bottom:8px"><label class="small muted" for="pickcur">The month I am in</label>'
+    +'<select id="pickcur" class="sel" style="width:100%;margin-top:6px" data-act="selmonth" aria-label="Program month">'+monthOptions(m.id)+'</select></div>';
   DAYS.forEach(function(def,i){
     var day=m.days[def.k];
     h+='<details class="card" style="margin-top:8px"'+(S.open['pl'+def.k]?' open':'')+' data-det="pl'+def.k+'"><summary><span><b>'+WD[i]+'</b> \u00b7 '+esc(def.name)+'</span></summary><div class="inner">';
