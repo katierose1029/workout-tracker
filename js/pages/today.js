@@ -60,8 +60,7 @@ function cycleCard(){
 function todayHeader(){
   var mob=isMob(S.calWeek),d=mob?S.mobDay:S.dayIdx,h='<header class="top"><div><h1>'+esc(fmtLong(dayDate(S.calWeek,d)))+'</h1>';
   if(mob)return h+'<div class="sub">Mobility week</div></div></header>';
-  var m=getMonth(S.monthId);if(S.week>=m.weeks)S.week=0;
-  return h+'<div class="sub">'+esc(m.label)+' \u00b7 Week '+(S.week+1)+'</div></div><select class="sel" aria-label="Month" data-act="selmonth">'+monthOptions(m.id)+'</select></header>';
+  return h+'</div></header>';
 }
 function viewToday(){
   return todayHeader()+weekModeCard()+(isMob(S.calWeek)?viewMobility():viewTraining());
@@ -82,7 +81,6 @@ function viewTraining(){
   if(S.outOfPlan){
     return h+'<div class="card"><b>No workout plan for this week.</b><p class="muted small" style="margin:6px 0 0">Your plan doesn\u2019t cover the week of '+esc(fmtD(weekSunday(S.calWeek)))+', so nothing is shown or marked. Use \u2039 \u203a or \u201cThis week\u201d above to go back'+(pastEnd?', or add your next month.':'.')+'</p></div>';
   }
-  h+=weekChips(m);
   h+='<div class="strip" role="group" aria-label="Day of week">';
   for(var j=0;j<7;j++){
     var d=WEEK_ORDER[j],li=contentAt(d),st=dayStatusFor(monthAt(d),S.week,d),dd=dayDate(S.calWeek,d),col=li>=0?DAYS[li].col:'var(--c-rest)';
@@ -91,7 +89,7 @@ function viewTraining(){
       +'<span class="wd">'+WD3[d]+'</span><span class="dn">'+(dd?parseISO(dd).getDate():(d+1))+'</span><span class="pip"></span><span class="lb">'+(li>=0?DAYS[li].short:'Rest')+'</span>'+ticksHTML(st==='done'||st==='restdone',(mobSess(S.calWeek,d,false)||{}).done)+'</button>';
   }
   h+='</div>';
-  h+=workoutPicker()+monthPicker();
+  h+=workoutPicker();
   var dm=monthAt(S.dayIdx);
   h+=liIdx()>=0?viewLift(dm):viewRest(dm);
   return h;
@@ -104,16 +102,9 @@ function workoutPicker(){
     +'<select id="pickwo" class="sel" style="width:100%;margin-top:6px;font-size:14px;padding-left:8px;padding-right:4px" data-f="pickwo" aria-label="Workout for this day">'+opts+'</select></section>';
 }
 
-function monthPicker(){
-  var def=getMonth(S.monthId),date=dayDate(S.calWeek,S.dayIdx),ov=(S.meta.dayMonth||{})[date],cur=monthAt(S.dayIdx).id;
-  var opts=getMonths().map(function(x){return '<option value="'+x.id+'"'+(x.id===cur?' selected':'')+'>'+esc(x.label)+(x.id===def.id?' (this week\u2019s default)':'')+'</option>';}).join('');
-  return '<section class="card" style="margin-bottom:12px"><label class="small muted" for="pickmonth">Program month for '+esc(WD[S.dayIdx])+' '+esc(fmtD(date))+'</label>'
-    +'<select id="pickmonth" class="sel" style="width:100%;margin-top:6px;font-size:14px;padding-left:8px;padding-right:4px" data-f="pickmonth" aria-label="Program month for this day">'+opts+'</select>'
-    +'<div class="muted small" style="margin-top:6px">'+(ov&&ov!==def.id?'Using '+esc(getMonth(ov).label)+' for this day only.':'Pick another month to use its workout for this day only.')+'</div></section>';
-}
 function viewLift(m){
   var d=liIdx(),def=DAYS[d],day=m.days[def.k],key=sessKey(S.week,d),sess=getSess(m.id,key,false)||{};
-  var h='<section class="dayhead" style="--pc:'+def.col+'"><h2>'+esc(def.name)+'</h2><div class="muted small">'+esc(def.sub)+(day&&day.title?' \u00b7 '+esc(day.title):'')+'</div><button class="vlink find" style="margin-top:8px" data-act="moveday">\u21c5 Change day</button></section>';
+  var h='<section class="dayhead" style="--pc:'+def.col+'"><h2>'+esc(def.name)+'</h2><div class="muted small">'+esc(def.sub)+'</div><button class="vlink find" style="margin-top:8px" data-act="moveday">\u21c5 Change day</button></section>';
   if(!day||!day.ex||!day.ex.length){
     return h+'<div class="card"><p style="margin:0 0 10px"><b>No '+esc(def.name.toLowerCase())+' session in '+esc(m.label)+'.</b></p><p class="muted small" style="margin:0 0 12px">This month\u2019s plan doesn\u2019t include this day. You can add your own exercises.</p><button class="btn primary" data-act="edit" data-v="'+def.k+'">Add exercises</button></div>';
   }
