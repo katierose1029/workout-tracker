@@ -129,3 +129,7 @@ details.card .inner{padding:0 14px 12px}
 .edmsg.err{color:var(--danger,#B3261E)}
 .edmsg.ok{color:var(--ok)}
 .edrow input,.edrow label{min-width:0}.edrow input[data-f="ed-n"]{width:100%}.edghead .mini{width:56px}
+
+.edtimed{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 0 40px}
+.edtimed .radio{display:inline-flex;align-items:center;gap:4px}
+.edtimed select:disabled{opacity:.45}

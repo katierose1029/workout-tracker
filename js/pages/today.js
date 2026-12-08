@@ -154,17 +154,18 @@ function shownSets(c,k,e){
 }
 function exCard(e,k,base,sess,hist,sessionKey,o){
   o=o||{};
-  var rec=(sess.ex&&sess.ex[k])||{},sets=rec.sets||[],unit=e.u||'reps',n=e.s;
+  var rec=(sess.ex&&sess.ex[k])||{},sets=rec.sets||[],unit=isTimed(e)?'reps':(e.u||'reps'),n=e.s;
   var past=(hist.H[base]||[]).filter(function(x){return x.sk!==sessionKey||x.mid!==S.monthId;});
   var last=lastOf(past,sess);
   var best=0;past.forEach(function(x){best=Math.max(best,topWeight(x.sets));});
   n=recallCount(e.s,sets.length,last);
   var mine=sets.filter(setIsDone),isPR=best>0&&mine.length&&topWeight(mine)>best;
   var h='<article class="ex" data-ex="'+esc(k)+'"><div class="row between"><h3>'+(o.label?'<span class="sslabel">'+o.label+'</span>':'')+esc(e.n)+'</h3>'+(isPR?'<span class="pr">New best</span>':'')+'</div>'
-    +'<div class="meta">'+e.s+' sets'+(e.t?' \u00b7 '+esc(e.t):'')+(unit!=='reps'&&!e.t?' \u00b7 '+unit:'')+'</div>'+vlink(e.n,false)+' <button class="vlink find" data-act="sub" data-ex="'+esc(k)+'">\u21c4 Substitute</button> <button class="vlink find" data-act="rm" data-ex="'+esc(k)+'">\u2715 Remove</button>'
+    +'<div class="meta">'+e.s+' sets'+(e.t?' \u00b7 '+esc(e.t):'')+(isTimed(e)?' \u00b7 '+timedDur(e)+'s timer':(unit!=='reps'&&!e.t?' \u00b7 '+unit:''))+'</div>'+vlink(e.n,false)+' <button class="vlink find" data-act="sub" data-ex="'+esc(k)+'">\u21c4 Substitute</button> <button class="vlink find" data-act="rm" data-ex="'+esc(k)+'">\u2715 Remove</button>'
     +(e.planned?'<div class="subnote">Substituted for '+esc(e.planned)+' <button data-act="unsub" data-ex="'+esc(k)+'">Undo</button></div>':'');
   if(last)h+='<div class="last">Last time '+(last.date?fmtD(last.date)+': ':': ')+esc(fmtSets(last.sets))+' <button data-act="uselast" data-ex="'+esc(k)+'" data-base="'+esc(base)+'">Use last</button></div>';
   h+=sugLine(last,k,base,unit);
+  if(isTimed(e))h+=timedControl(e,base);
   if(!o.grouped)h+=restControl(e,base);
   for(var i=0;i<n;i++){
     var s=sets[i]||{},ok=!!s.d,rc=recallSet(last,i)||{},pw=rc.w?String(rc.w):(last?'BW':''),pr=rc.r?String(rc.r):'';
@@ -177,6 +178,10 @@ function exCard(e,k,base,sess,hist,sessionKey,o){
   return h;
 }
 
+function timedControl(e,base){
+  var d=timedDur(e),on=S.timer&&S.timer.work&&S.timer.base===base&&!S.timer.done;
+  return '<div class="restctl"><button class="btn sm primary" data-act="timedstart" data-base="'+esc(base)+'" data-name="'+esc(e.n)+'" data-secs="'+d+'" aria-label="Start '+d+' second timer">\u23f1 '+(on?'Restart':'Start')+' '+d+'s timer</button></div>';
+}
 function restControl(e,base){
   var secs=restFor(base,e),on=S.timer&&S.timer.base===base&&!S.timer.done;
   return '<div class="restctl"><button class="btn sm primary" data-act="reststart" data-base="'+esc(base)+'" data-name="'+esc(e.n)+'" data-secs="'+secs+'" aria-label="Start '+secs+' second rest timer">\u23f1 '+(on?'Restart':'Start')+' rest</button>'
@@ -345,6 +350,7 @@ ACTIONS['subpick']=function(el,v){applySub(v);};
 ACTIONS['subuse']=function(el,v){applySub(S.modal.custom);};
 ACTIONS['rm']=function(el,v){openRm(el.getAttribute('data-ex'));};
 ACTIONS['rm-do']=function(el,v){applyRm();};
+ACTIONS['timedstart']=function(el,v){startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'),true);};
 ACTIONS['reststart']=function(el,v){startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'));};
 ACTIONS['reststop']=function(el,v){stopRest();};
 ACTIONS['restadd']=function(el,v){if(S.timer&&!S.timer.done){S.timer.end+=REST_STEP*1000;S.timer.secs+=REST_STEP;render();}};

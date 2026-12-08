@@ -336,3 +336,20 @@ describe('edit plan: superset selection', () => {
     assert.strictEqual(names(a.edRemoveUnit(ex, 1)), 'A D E');
   });
 });
+
+describe('timed movements', () => {
+  test('timed flag, with legacy "sec" unit still counted as timed', () => {
+    assert.strictEqual(a.isTimed({ timed: true }), true);
+    assert.strictEqual(a.isTimed({ u: 'sec', t: '30 sec' }), true);
+    assert.strictEqual(a.isTimed({ u: 'reps' }), false);
+  });
+  test('timer length comes from d, then an old "30 sec" range, then 30', () => {
+    assert.strictEqual(a.timedDur({ timed: true, d: 60 }), 60);
+    assert.strictEqual(a.timedDur({ u: 'sec', t: '45 sec' }), 45);
+    assert.strictEqual(a.timedDur({ timed: true }), 30);
+  });
+  test('timer length snaps to an allowed option', () => {
+    assert.strictEqual(a.snapTimed(50), 45);
+    assert.strictEqual(a.snapTimed(500), 120);
+  });
+});

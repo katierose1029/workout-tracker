@@ -2,11 +2,11 @@
 'use strict';
 function openEdit(dayKey){
   var m=getMonth(S.monthId),day=m.days[dayKey]||{title:'',ex:[]},def=DAYS.filter(function(d){return d.k===dayKey;})[0];
-  S.modal={type:'edit',dayKey:dayKey,title:'Edit '+def.name,sel:{},msg:null,ex:clone(day.ex||[]).map(function(e){e.v=videoFor(e.n)||'';e._id=++edSeq;return e;}),dayTitle:day.title||def.name};render();
+  S.modal={type:'edit',dayKey:dayKey,title:'Edit '+def.name,sel:{},msg:null,ex:clone(day.ex||[]).map(function(e){e.v=videoFor(e.n)||'';e._id=++edSeq;if(isTimed(e)){e.d=timedDur(e);e.timed=true;if(/sec/i.test(e.t||''))e.t='';}return e;}),dayTitle:day.title||def.name};render();
 }
 function saveEdit(){
   var M=S.modal,m=getMonth(S.monthId);
-  var ex=M.ex.filter(function(e){return String(e.n).trim();}).map(function(e){var o={n:tc(String(e.n).trim()),s:e.s||3,u:e.u||'reps'};var tt=String(e.t||'').trim();if(tt)o.t=tt;if(e.r)o.r=e.r;if(e.ss)o.ss=true;return o;});
+  var ex=M.ex.filter(function(e){return String(e.n).trim();}).map(function(e){var o={n:tc(String(e.n).trim()),s:e.s||3,u:'reps'};if(e.timed){o.timed=true;o.d=snapTimed(e.d);}var tt=String(e.t||'').trim();if(tt)o.t=tt;if(e.r)o.r=e.r;if(e.ss)o.ss=true;return o;});
   ex.forEach(function(e,i){if(i===ex.length-1)delete e.ss;});
   S.meta.videos=S.meta.videos||{};
   M.ex.forEach(function(e){
@@ -41,8 +41,17 @@ var edSeq=0;
 function edRowById(id){var r=null;S.modal.ex.forEach(function(e){if(String(e._id)===String(id))r=e;});return r;}
 function edMemberHTML(M,e,withSets){
   return '<div class="edrow'+(withSets?'':' nosets')+'"><label class="edsel" aria-label="Select '+esc(e.n)+'"><input type="checkbox" data-f="ed-sel" data-id="'+e._id+'"'+(M.sel[e._id]?' checked':'')+'><i></i></label>'
-    +'<input data-f="ed-n" data-id="'+e._id+'" value="'+esc(e.n)+'" aria-label="Exercise name">'+(withSets?'<input data-f="ed-s" data-id="'+e._id+'" inputmode="numeric" value="'+e.s+'" aria-label="Sets">':'')+'<input data-f="ed-t" data-id="'+e._id+'" value="'+esc(e.t||'')+'" placeholder="'+(e.u==='sec'?'30 sec':'12-15')+'" aria-label="Reps for '+esc(e.n)+'"></div>'
+    +'<input data-f="ed-n" data-id="'+e._id+'" value="'+esc(e.n)+'" aria-label="Exercise name">'+(withSets?'<input data-f="ed-s" data-id="'+e._id+'" inputmode="numeric" value="'+e.s+'" aria-label="Sets">':'')+'<input data-f="ed-t" data-id="'+e._id+'" value="'+esc(e.t||'')+'" placeholder="12-15" aria-label="Reps for '+esc(e.n)+'"></div>'
+    +edTimedHTML(e)
     +'<input class="vin" data-f="ed-v" data-id="'+e._id+'" inputmode="url" placeholder="Video link (optional)" value="'+esc(e.v||'')+'" aria-label="Video link for '+esc(e.n)+'">';
+}
+function edTimedHTML(e){
+  var on=!!e.timed,nm='timed-'+e._id;
+  return '<div class="edtimed" role="radiogroup" aria-label="Timed movement: '+esc(e.n)+'"><span class="small muted">Timed</span>'
+    +'<label class="radio"><input type="radio" name="'+nm+'" data-f="ed-timed" data-id="'+e._id+'" value="1"'+(on?' checked':'')+'><span>Yes</span></label>'
+    +'<label class="radio"><input type="radio" name="'+nm+'" data-f="ed-timed" data-id="'+e._id+'" value="0"'+(on?'':' checked')+'><span>No</span></label>'
+    +'<label class="small muted">Timer <select class="sel" data-f="ed-dur" data-id="'+e._id+'"'+(on?'':' disabled')+' aria-label="Timer length for '+esc(e.n)+'">'
+    +TIMED_OPTIONS.map(function(o){return '<option value="'+o+'"'+(o===snapTimed(e.d)?' selected':'')+'>'+o+'s</option>';}).join('')+'</select></label></div>';
 }
 function edRestSel(e,f,label){
   var cur=clampRest(e.r);
@@ -90,6 +99,8 @@ ACTIONS['ed-ungroup']=function(el,v){edResult(edUngroup(S.modal.ex,S.modal.sel))
 ACTIONS['ed-save']=function(el,v){saveEdit();};
 ACTIONS['newmonth']=function(el,v){openNewMonth();};
 ACTIONS['nm-create']=function(el,v){createMonth();};
+CHANGES['ed-timed']=function(t){var r=edRowById(t.getAttribute('data-id'));if(!r)return;r.timed=t.value==='1';if(r.timed&&!r.d)r.d=30;render();};
+CHANGES['ed-dur']=function(t){var r=edRowById(t.getAttribute('data-id'));if(r)r.d=snapTimed(t.value);};
 CHANGES['ed-r']=function(t){var r=edRowById(t.getAttribute('data-id'));if(r)r.r=clampRest(t.value);};
 CHANGES['ed-gr']=function(t){
   var M=S.modal,r=edRowById(t.getAttribute('data-id')),i=M.ex.indexOf(r),n=clampRest(t.value);
