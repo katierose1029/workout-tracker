@@ -3,9 +3,9 @@
 function adjText(k){var a=adjFor(k),w=a.w===0?'same weight':((a.w>0?'+':'\u2212')+Math.abs(a.w)+'% weight'),r=a.r===0?'same reps':((a.r>0?'+':'\u2212')+Math.abs(a.r)+' reps');return w+', '+r;}
 function phaseInfo(k){
   var x=PH[k];
-  return '<details class="phinfo" data-det="cyc"'+(S.open.cyc===false?'':' open')+' style="margin-top:8px"><summary><b>'+esc(x.n)+' phase</b> <span class="muted small">'+esc(x.d)+'</span></summary>'
-    +'<div class="small" style="margin-top:6px"><b>What is happening:</b> '+esc(x.w)+'</div>'
-    +'<div class="small" style="margin-top:6px"><b>Best workouts:</b></div><ul class="plist" style="margin-top:2px">'+x.b.map(function(t){return '<li style="display:list-item;list-style:disc;margin-left:18px;border-top:0;padding:2px 0;font-size:14px">'+esc(t)+'</li>';}).join('')+'</ul><div class="small" style="margin-top:6px"><b>Suggested lifts:</b> '+esc(adjText(k))+'</div></details>';
+  return '<div class="phinfo" style="margin-top:12px"><div style="text-align:center"><b style="font-size:18px">'+esc(x.n)+' Phase</b><div class="muted small">'+esc(x.d)+'</div></div>'
+    +'<div class="small" style="margin-top:8px"><b>What is happening:</b> '+esc(x.w)+'</div>'
+    +'<div class="small" style="margin-top:6px"><b>Best workouts:</b></div><ul class="plist" style="margin-top:2px">'+x.b.map(function(t){return '<li style="display:list-item;list-style:disc;margin-left:18px;border-top:0;padding:2px 0;font-size:14px">'+esc(t)+'</li>';}).join('')+'</ul><div class="small" style="margin-top:6px"><b>Suggested lifts:</b> '+esc(adjText(k))+'</div></div>';
 }
 var CYC_ADJ={m:{w:-15,r:0},f:{w:0,r:0},o:{w:5,r:-2},l:{w:-10,r:2}};
 function adjFor(k){var d=CYC_ADJ[k],o=(S.meta.cycleAdj||{})[k]||{};return {w:(o.w!=null?+o.w:d.w),r:(o.r!=null?+o.r:d.r)};}

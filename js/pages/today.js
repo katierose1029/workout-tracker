@@ -52,7 +52,8 @@ function cycleCard(){
     +(ph?'<button class="vlink find sm" style="margin:0" data-act="cycplus">+1 Day</button>':'')+'</div>'
     +'<div class="seg" style="margin-top:8px" role="group" aria-label="Cycle phase">'+['m','f','o','l'].map(function(k){return '<button class="chip" data-act="setphase" data-v="'+k+'" aria-pressed="'+(!!ph&&ph.k===k)+'">'+PH[k].n+'</button>';}).join('')+'</div>';
   if(ph){
-    h+=phaseInfo(ph.k)+'<div class="muted small" style="margin-top:6px"><b>Day '+ph.day+'</b>'+(ph.day>40?' \u00b7 past Day 40. Pick Day 1 when a new cycle begins.':'')+' \u00b7 '+(own?'Set for this day.':'Counted from '+esc(fmtD(ph.from))+'.')+' It counts up automatically.'+(own?' <button class="vlink find sm" style="margin:0 0 0 6px" data-act="clearphase">Clear</button>':'')+'</div>';
+    h+=phaseInfo(ph.k);
+    if(own||ph.day>40)h+='<div class="muted small" style="margin-top:6px">'+(ph.day>40?'Past Day 40. Pick Day 1 when a new cycle begins.':'')+(own?' <button class="vlink find sm" style="margin:0 0 0 6px" data-act="clearphase">Clear</button>':'')+'</div>';
   }else h+='<div class="muted small" style="margin-top:8px">Pick today\u2019s cycle day (1\u201340) and the app counts forward on its own. This is just a note for you and never changes your plan.</div>';
   return h+'</section>';
 }
@@ -126,9 +127,11 @@ function viewLift(m){
   S.exKeys=items.map(function(it){return it.k;});
   var allClosed=items.length>0&&items.every(function(it){return S.exClosed&&S.exClosed[exCollapseKey(it.k)];});
   if(items.length>1)h+='<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="vlink find sm" style="margin:0" data-act="excollapseall" data-v="'+(allClosed?'0':'1')+'">'+(allClosed?'Expand all':'Collapse all')+'</button></div>';
+  S.exGroups=[];
   ssGroups(items,function(it){return ssIsLinked(m.id,def.k,it);}).forEach(function(g){
     if(g.length===1){h+=exCard(g[0].e,g[0].k,g[0].bb,sess,hist,key,{hasNext:g[0]!==items[items.length-1]});return;}
-    h+='<section class="ssgroup" aria-label="Superset"><div class="sshead"><b>Superset</b></div>';
+    var gi0=S.exGroups.push(g.map(function(it){return it.k;}))-1,gAll=g.every(function(it){return S.exClosed&&S.exClosed[exCollapseKey(it.k)];});
+    h+='<section class="ssgroup" aria-label="Superset"><div class="sshead"><b>Superset</b><button class="vlink find sm" style="margin:0" data-act="exgroup" data-g="'+gi0+'" data-v="'+(gAll?'0':'1')+'">'+(gAll?'Expand all':'Collapse all')+'</button></div>';
     g.forEach(function(it,gi){h+=exCard(it.e,it.k,it.bb,sess,hist,key,{label:String.fromCharCode(65+gi),grouped:true,hasNext:it!==items[items.length-1],linked:gi<g.length-1});});
     h+=restControl(g[0].e,g[0].bb)+'</section>';
   });
@@ -447,4 +450,8 @@ ACTIONS['extoggle']=function(el,v){
 ACTIONS['excollapseall']=function(el,v){
   S.exClosed=S.exClosed||{};
   (S.exKeys||[]).forEach(function(k){if(v==='1')S.exClosed[exCollapseKey(k)]=true;else delete S.exClosed[exCollapseKey(k)];});render();
+};
+ACTIONS['exgroup']=function(el,v){
+  S.exClosed=S.exClosed||{};
+  ((S.exGroups||[])[+el.getAttribute('data-g')]||[]).forEach(function(k){if(v==='1')S.exClosed[exCollapseKey(k)]=true;else delete S.exClosed[exCollapseKey(k)];});render();
 };
