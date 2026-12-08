@@ -12,6 +12,11 @@ function snapTimed(sec){
   var best=TIMED_OPTIONS[0];TIMED_OPTIONS.forEach(function(o){if(Math.abs(o-n)<Math.abs(best-n))best=o;});
   return best;
 }
+/* Reps range to show: for a timed movement, an old seconds-style "30 sec" is not a rep range, so hide it. */
+function repsText(e){
+  var t=String((e&&e.t)||'');
+  return (isTimed(e)&&/sec/i.test(t))?'':t;
+}
 /* Length of the timer for a timed movement: its saved "d", else the seconds in an older "30 sec" range, else 30. */
 function timedDur(e){
   if(e&&e.d)return snapTimed(e.d);

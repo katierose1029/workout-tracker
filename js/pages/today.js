@@ -161,7 +161,7 @@ function exCard(e,k,base,sess,hist,sessionKey,o){
   n=recallCount(e.s,sets.length,last);
   var mine=sets.filter(setIsDone),isPR=best>0&&mine.length&&topWeight(mine)>best;
   var h='<article class="ex" data-ex="'+esc(k)+'"><div class="row between"><h3>'+(o.label?'<span class="sslabel">'+o.label+'</span>':'')+esc(e.n)+'</h3>'+(isPR?'<span class="pr">New best</span>':'')+'</div>'
-    +'<div class="meta">'+e.s+' sets'+(e.t?' \u00b7 '+esc(e.t):'')+(isTimed(e)?' \u00b7 '+timedDur(e)+'s timer':(unit!=='reps'&&!e.t?' \u00b7 '+unit:''))+'</div>'+vlink(e.n,false)+' <button class="vlink find" data-act="sub" data-ex="'+esc(k)+'">\u21c4 Substitute</button> <button class="vlink find" data-act="rm" data-ex="'+esc(k)+'">\u2715 Remove</button>'
+    +'<div class="meta">'+e.s+' sets'+(repsText(e)?' \u00b7 '+esc(repsText(e)):'')+(isTimed(e)?' \u00b7 '+timedDur(e)+'s timer':(unit!=='reps'&&!e.t?' \u00b7 '+unit:''))+'</div>'+vlink(e.n,false)+' <button class="vlink find" data-act="sub" data-ex="'+esc(k)+'">\u21c4 Substitute</button> <button class="vlink find" data-act="rm" data-ex="'+esc(k)+'">\u2715 Remove</button>'
     +(e.planned?'<div class="subnote">Substituted for '+esc(e.planned)+' <button data-act="unsub" data-ex="'+esc(k)+'">Undo</button></div>':'');
   if(last)h+='<div class="last">Last time '+(last.date?fmtD(last.date)+': ':': ')+esc(fmtSets(last.sets))+' <button data-act="uselast" data-ex="'+esc(k)+'" data-base="'+esc(base)+'">Use last</button></div>';
   h+=sugLine(last,k,base,unit);
