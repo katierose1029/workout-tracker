@@ -56,6 +56,7 @@ function viewMonth(){
   }
   h+='</tbody></table><div class="legend">'+DAYS.map(function(x){return '<span><i style="background:'+x.col+'"></i>'+x.short+'</span>';}).join('')+'<span><i style="background:var(--c-rest)"></i>Rest</span></div>';
   // plan preview
+  h+=weekCard();
   h+='<h2 style="font-size:20px;margin:18px 0 8px">Workout Plan</h2>';
   h+='<div class="card" style="margin-bottom:8px"><label class="small muted" for="pickcur">The month I am in</label>'
     +'<select id="pickcur" class="sel" style="width:100%;margin-top:6px" data-act="selmonth" aria-label="Program month">'+monthOptions(m.id)+'</select></div>';
@@ -85,4 +86,17 @@ function monthPicker(){
   return '<section class="card" style="margin-bottom:12px"><label class="small muted" for="pickmonth">Program month for '+esc(WD[S.dayIdx])+' '+esc(fmtD(date))+'</label>'
     +'<select id="pickmonth" class="sel" style="width:100%;margin-top:6px;font-size:14px;padding-left:8px;padding-right:4px" data-f="pickmonth" aria-label="Program month for this day">'+opts+'</select>'
     +'<div class="muted small" style="margin-top:6px">'+(ov&&ov!==def.id?'Using '+esc(getMonth(ov).label)+' for this day only.':'Pick another month to use its workout for this day only.')+'</div></section>';
+}
+
+/* Pick the date and week type shown on the Today tab. */
+function weekCard(){
+  var mon=S.calWeek,mob=isMob(mon),d=mob?S.mobDay:S.dayIdx;
+  return '<section class="card" style="margin-top:16px"><b style="font-size:18px">'+esc(weekRangeLabel(mon))+'</b>'
+    +'<div class="row between wrap" style="margin-top:10px"><label class="small muted">Jump to a date <input type="date" class="mini" style="width:150px" data-f="jumpdate" value="'+esc(dayDate(mon,d))+'"></label></div>'
+    +'<div class="seg" role="group" aria-label="Week type"><button class="chip" data-act="setmob" data-v="0" aria-pressed="'+(!mob)+'">Training week</button><button class="chip" data-act="setmob" data-v="1" aria-pressed="'+mob+'">Mobility week</button></div></section>';
+}
+/* "Week of December 6 \u2013 12", or "December 28 \u2013 January 3" when the week crosses a month. */
+function weekRangeLabel(mon){
+  var a=parseISO(weekSunday(mon)),z=parseISO(addDays(weekSunday(mon),6)),mo=function(d){return d.toLocaleDateString('en-US',{month:'long'});};
+  return 'Week of '+mo(a)+' '+a.getDate()+' \u2013 '+(a.getMonth()===z.getMonth()?'':mo(z)+' ')+z.getDate();
 }

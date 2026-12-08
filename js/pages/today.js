@@ -14,8 +14,7 @@ function weekModeCard(){
   return '<section class="card wmode"><div class="row between"><button class="btn sm ghost nav" data-act="calweek" data-v="-1" aria-label="Previous week">‹</button>'
     +'<div style="text-align:center"><b>Week of '+esc(fmtD(weekSunday(mon)))+'</b><div class="muted small">'+(mon===cur?'This week':(mon<cur?'Past week':'Upcoming week'))+(sug?' · suggested mobility week':'')+'</div></div>'
     +'<button class="btn sm ghost nav" data-act="calweek" data-v="1" aria-label="Next week">›</button></div>'
-    +'<div class="row between wrap" style="margin-top:10px"><label class="small muted">Jump to a date <input type="date" class="mini" style="width:150px" data-f="jumpdate" value="'+esc(weekSunday(mon))+'"></label>'+(mon!==cur?'<button class="btn sm" data-act="calweek" data-v="today">This week</button>':'')+'</div>'
-    +'<div class="seg" role="group" aria-label="Week type"><button class="chip" data-act="setmob" data-v="0" aria-pressed="'+(!mob)+'">Training week</button><button class="chip" data-act="setmob" data-v="1" aria-pressed="'+mob+'">Mobility week</button></div></section>';
+    +(mon!==cur?'<div style="text-align:center;margin-top:10px"><button class="btn sm" data-act="calweek" data-v="today">This week</button></div>':'')+'</section>';
 }
 function mobPicker(mon,d){
   var cur=mobIdx(mon,d);
@@ -438,7 +437,7 @@ CHANGES['pickwo']=function(t){
   }else render();
 };
 CHANGES['cycday']=function(t){var cv=parseInt(t.value,10);if(cv>0){var pd3=dayDate(S.calWeek,isMob(S.calWeek)?S.mobDay:S.dayIdx);S.meta.cycle=S.meta.cycle||{};S.meta.cycle[pd3]=cv;persistMeta();render();}};
-CHANGES['jumpdate']=function(t){if(t.value){S.calWeek=weekMonday(t.value);S.dayIdx=S.mobDay=wdIndex(t.value);syncPlanToCal();render();}};
+CHANGES['jumpdate']=function(t){if(t.value){S.calWeek=weekMonday(t.value);S.dayIdx=S.mobDay=wdIndex(t.value);syncPlanToCal();if(S.tab==='month')S.calMonth=t.value.slice(0,7);render();}};
 CHANGES['sub-scope']=function(t){S.modal.scope=t.value;};
 
 /* Collapse an exercise to focus on one at a time. Remembered per date while the app is open. */
