@@ -18,6 +18,8 @@ function viewSettings(){
   h+='<div class="card stack" style="margin-top:12px"><div><b>Plan start date</b><p class="muted small" style="margin:4px 0 0">The week Month 1, Week 1 begins (weeks run Sunday to Saturday). Later months follow in order. Your logs stay with their month, so moving this never loses anything. Pick any day and it snaps to that week.</p></div><input type="date" class="field" data-f="planstart" value="'+esc(weekSunday(S.meta.planStart||firstPlanStart()))+'" aria-label="Plan start date"></div>';
   h+='<div class="card stack" style="margin-top:12px"><div><b>Months</b><p class="muted small" style="margin:4px 0 0">Add a new month when your next plan arrives. It starts as a copy of a month you pick, and you can edit any exercise.</p></div><button class="btn primary" data-act="newmonth">Start a new month</button></div>';
   h+='<div class="card stack" style="margin-top:12px"><div><b>Appearance</b></div><div class="row wrap">'+[['auto','Match device'],['light','Light'],['dark','Dark']].map(function(x){return '<button class="chip" data-act="theme" data-v="'+x[0]+'" aria-pressed="'+(S.theme===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></div>';
+  h+='<div class="card stack" style="margin-top:12px"><div><b>Timer sound</b><p class="muted small" style="margin:4px 0 0">A soft chime plays when a rest or hold timer finishes. Set it to 0 to mute it (your phone may still vibrate).</p></div>'
+    +'<div class="row wrap"><input type="range" min="0" max="100" step="5" value="'+chimeVol()+'" data-f="volume" aria-label="Timer chime volume" style="flex:1;min-width:140px"><span class="small muted" id="volval" style="width:40px;text-align:right">'+chimeVol()+'%</span><button class="btn sm" data-act="testchime">Test</button></div></div>';
   if(window.AppBackend&&window.AppBackend.configured&&Store.db){h+='<div class="card stack" style="margin-top:12px"><div><b>Account</b><p class="muted small" style="margin:4px 0 0">Your logs sync to your account.</p></div><button class="btn" data-act="signout">Sign out</button></div>';}
   var m=getMonth(S.monthId);
   h+='<div class="card stack" style="margin-top:12px"><div><b>Clear '+esc(m.label)+'</b><p class="muted small" style="margin:4px 0 0">Removes every set and note you logged in this month. The plan stays.</p></div><button class="btn danger" data-act="clearmonth">Clear this month\u2019s logs</button></div>';
@@ -77,6 +79,9 @@ function setTheme(v){
 
 ACTIONS['cycleon']=function(el,v){S.meta.cycleOn=(v==='1');persistMeta();render();};
 ACTIONS['clearcycle']=function(el,v){S.modal={type:'confirm',title:'Clear cycle entries?',text:'This removes every cycle phase you have recorded. It can\u2019t be undone.',yes:'Clear entries',run:function(){S.meta.cycle={};persistMeta();S.modal=null;render();toast('Cycle entries cleared');}};render();};
+ACTIONS['testchime']=function(el,v){restBeep();};
+INPUTS['volume']=function(t){S.meta.volume=Math.round(+t.value);var el=document.getElementById('volval');if(el)el.textContent=S.meta.volume+'%';};
+CHANGES['volume']=function(t){S.meta.volume=Math.round(+t.value);persistMeta();restBeep();};
 ACTIONS['theme']=function(el,v){setTheme(v);};
 ACTIONS['signout']=function(el,v){if(window.AppBackend){AppBackend.signOut().then(function(){location.reload();});}};
 ACTIONS['exportjson']=function(el,v){exportJSON();};

@@ -44,7 +44,11 @@ function restLeft(){return S.timer?Math.max(0,(S.timer.end-Date.now())/1000):0;}
 
 /* Completion chime: two soft sine notes at low volume. The AudioContext is created/resumed when a timer is
    started (a tap), because browsers like iOS Safari keep audio silent if it is first created later on a timer. */
-var CHIME_VOLUME=0.04,restAudio=null;
+var CHIME_MAX=0.2,CHIME_DEFAULT_VOL=45,restAudio=null;
+/* Volume is a 0-100 setting (S.meta.volume); 0 is silent. It is squared so the low end is fine-grained.
+   The default (45) matches the original quiet chime (gain ~0.04). */
+function chimeVol(){var v=S.meta&&S.meta.volume;v=(v==null||isNaN(+v))?CHIME_DEFAULT_VOL:Math.min(100,Math.max(0,+v));return v;}
+function chimeGain(){var v=chimeVol()/100;return CHIME_MAX*v*v;}
 function unlockAudio(){
   try{
     var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
@@ -56,12 +60,13 @@ function unlockAudio(){
 function restBeep(){
   try{if(navigator.vibrate)navigator.vibrate(120);}catch(e){}
   try{
+    var gain=chimeGain();if(gain<=0)return;
     var ctx=unlockAudio();if(!ctx)return;
     [660,880].forEach(function(f,i){
       var t=ctx.currentTime+i*0.18,o=ctx.createOscillator(),g=ctx.createGain();
       o.type='sine';o.frequency.value=f;
       g.gain.setValueAtTime(0.0001,t);
-      g.gain.exponentialRampToValueAtTime(CHIME_VOLUME,t+0.03);
+      g.gain.exponentialRampToValueAtTime(gain,t+0.03);
       g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
       o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.45);
     });
