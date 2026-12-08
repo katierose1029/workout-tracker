@@ -15,8 +15,7 @@ function weekModeCard(){
     +'<div style="text-align:center"><b>Week of '+esc(fmtD(weekSunday(mon)))+'</b><div class="muted small">'+(mon===cur?'This week':(mon<cur?'Past week':'Upcoming week'))+(sug?' · suggested mobility week':'')+'</div></div>'
     +'<button class="btn sm ghost nav" data-act="calweek" data-v="1" aria-label="Next week">›</button></div>'
     +'<div class="row between wrap" style="margin-top:10px"><label class="small muted">Jump to a date <input type="date" class="mini" style="width:150px" data-f="jumpdate" value="'+esc(weekSunday(mon))+'"></label>'+(mon!==cur?'<button class="btn sm" data-act="calweek" data-v="today">This week</button>':'')+'</div>'
-    +'<div class="seg" role="group" aria-label="Week type"><button class="chip" data-act="setmob" data-v="0" aria-pressed="'+(!mob)+'">Training week</button><button class="chip" data-act="setmob" data-v="1" aria-pressed="'+mob+'">Mobility week</button></div>'
-    +'<div class="muted small" style="margin-top:8px">Choose Training week or Mobility week for the week shown. You can switch any week either way.</div></section>';
+    +'<div class="seg" role="group" aria-label="Week type"><button class="chip" data-act="setmob" data-v="0" aria-pressed="'+(!mob)+'">Training week</button><button class="chip" data-act="setmob" data-v="1" aria-pressed="'+mob+'">Mobility week</button></div></section>';
 }
 function mobPicker(mon,d){
   var cur=mobIdx(mon,d);
