@@ -80,17 +80,19 @@ function startRest(base,name,sec,work){
   S.timer={base:base,name:name,secs:sec,end:Date.now()+sec*1000,done:false,work:!!work};
   if(restTick)clearInterval(restTick);
   restTick=setInterval(tickRest,250);
+  pushSchedule(S.timer);
   render();
 }
 function stopRest(){
   if(restTick){clearInterval(restTick);restTick=null;}
+  pushCancel();
   S.timer=null;render();
 }
 function tickRest(){
   var T=S.timer;if(!T){if(restTick){clearInterval(restTick);restTick=null;}return;}
   var left=restLeft();
   if(left<=0&&!T.done){
-    T.done=true;T.end=Date.now();restBeep();
+    T.done=true;T.end=Date.now();pushCancel();restBeep();
     clearInterval(restTick);restTick=null;
     setTimeout(function(){if(S.timer===T)stopRest();},5000);
     render();return;

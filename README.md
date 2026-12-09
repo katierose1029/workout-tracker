@@ -50,3 +50,12 @@ npm run emulators       # Auth + Firestore + app on http://127.0.0.1:5000/?emula
 npm run test:unit       # no emulator needed; loads the app's js/ files into a Node sandbox
 npm test                # unit tests + Firestore rules tests
 ```
+
+## Timer push notifications (background)
+
+Rest/hold timers can send a push when they end, even with the app closed or the phone locked. One-time setup:
+
+1. Firebase console > Project settings > Cloud Messaging > Web Push certificates > generate a key pair, and paste the public key into `FIREBASE_VAPID_KEY` in `firebase-config.js`.
+2. Upgrade the project to the Blaze plan (required for Cloud Functions / Cloud Tasks; usage at this scale is normally free).
+3. Deploy: `cd functions && npm install && cd .. && firebase deploy --only functions`.
+4. In the app: Settings > Timer notifications > On. On iPhone, install the app to the Home Screen first (iOS 16.4+).
