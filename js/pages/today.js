@@ -369,7 +369,7 @@ ACTIONS['rm-do']=function(el,v){applyRm();};
 ACTIONS['timedstart']=function(el,v){startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'),true);};
 ACTIONS['reststart']=function(el,v){startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'));};
 ACTIONS['reststop']=function(el,v){stopRest();};
-ACTIONS['restadd']=function(el,v){if(S.timer&&!S.timer.done){S.timer.end+=REST_STEP*1000;S.timer.secs+=REST_STEP;render();}};
+ACTIONS['restadd']=function(el,v){if(S.timer&&!S.timer.done){S.timer.end+=REST_STEP*1000;S.timer.secs+=REST_STEP;pushSchedule(S.timer);render();}};
 ACTIONS['unrm']=function(el,v){undoRm(el.getAttribute('data-ex'));};
 
 /* ---------- inputs ---------- */

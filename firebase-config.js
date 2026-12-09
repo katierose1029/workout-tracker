@@ -9,3 +9,7 @@ window.FIREBASE_CONFIG = {
   appId: '1:376348339830:web:cee858c59c0867388c7957',
   measurementId: 'G-9EJPT279PM'
 };
+
+/* Web Push certificate key pair (Firebase console > Project settings > Cloud Messaging > Web Push certificates).
+   Public key, not a secret. Needed for background timer notifications. */
+window.FIREBASE_VAPID_KEY = 'REPLACE_ME';
