@@ -42,11 +42,11 @@ function fmtClock(sec){
 }
 function restLeft(){return S.timer?Math.max(0,(S.timer.end-Date.now())/1000):0;}
 
-/* Completion chime: two soft sine notes at low volume. The AudioContext is created/resumed when a timer is
+/* Completion chime: two short notes (triangle wave, audible on phone speakers). The AudioContext is created/resumed when a timer is
    started (a tap), because browsers like iOS Safari keep audio silent if it is first created later on a timer. */
-var CHIME_LEVELS={off:0,low:0.04,medium:0.1,high:0.2},restAudio=null;
-/* Chime loudness is a per-device choice (saved in localStorage like the theme); default is low. */
-function chimeLevel(){var v;try{v=localStorage.getItem('ppw1:chime');}catch(e){}return CHIME_LEVELS.hasOwnProperty(v)?v:'low';}
+var CHIME_LEVELS={off:0,low:0.15,medium:0.4,high:0.9},restAudio=null;
+/* Chime loudness is a per-device choice (saved in localStorage like the theme); default is medium. */
+function chimeLevel(){var v;try{v=localStorage.getItem('ppw1:chime');}catch(e){}return CHIME_LEVELS.hasOwnProperty(v)?v:'medium';}
 function unlockAudio(){
   try{
     var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
@@ -56,18 +56,22 @@ function unlockAudio(){
   return restAudio;
 }
 function restBeep(){
-  try{if(navigator.vibrate)navigator.vibrate(120);}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([120,60,120]);}catch(e){}
   var vol=CHIME_LEVELS[chimeLevel()];if(!vol)return;
   try{
     var ctx=unlockAudio();if(!ctx)return;
-    [660,880].forEach(function(f,i){
-      var t=ctx.currentTime+i*0.18,o=ctx.createOscillator(),g=ctx.createGain();
-      o.type='sine';o.frequency.value=f;
-      g.gain.setValueAtTime(0.0001,t);
-      g.gain.exponentialRampToValueAtTime(vol,t+0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
-      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.45);
-    });
+    var play=function(){
+      [660,880,660,880].forEach(function(f,i){
+        var t=ctx.currentTime+i*0.22,o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='triangle';o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t);
+        g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+        o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.35);
+      });
+    };
+    if(ctx.state==='running')play();
+    else if(ctx.resume)ctx.resume().then(play,play);else play();
   }catch(e){}
 }
 function startRest(base,name,sec,work){
