@@ -51,6 +51,18 @@ document.addEventListener('change',function(e){
   if(t.matches&&t.matches('select[data-act="selmonth"]')){selectMonth(t.value);return;}
   var f=t.getAttribute&&t.getAttribute('data-f');if(f&&CHANGES[f])CHANGES[f](t);
 });
+/* Keep the focused field visible when the on-screen keyboard opens: hide the fixed tab bar / rest timer
+   (they ride up above the keyboard and cover the field) and scroll the field to the middle of the view. */
+function isTextField(t){return t&&t.tagName&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')&&!/^(checkbox|radio|button|submit)$/.test(t.type||'');}
+document.addEventListener('focusin',function(e){
+  var t=e.target;if(!isTextField(t))return;
+  document.body.classList.add('kb-open');
+  setTimeout(function(){if(document.activeElement===t&&t.scrollIntoView)t.scrollIntoView({block:'center',behavior:'smooth'});},300);
+});
+document.addEventListener('focusout',function(e){
+  if(!isTextField(e.target))return;
+  setTimeout(function(){if(!isTextField(document.activeElement))document.body.classList.remove('kb-open');},50);
+});
 document.addEventListener('toggle',function(e){var t=e.target;if(t.tagName==='DETAILS'&&t.getAttribute('data-det')){S.open[t.getAttribute('data-det')]=t.open;}},true);
 
 init();
