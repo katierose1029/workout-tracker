@@ -49,16 +49,16 @@ function resetEdit(){
   persistMeta();S.modal=null;render();toast('Restored the original plan');
 }
 /* Full restore: drop every edit to this workout day in this month (month-wide and this-day edits in all weeks) and go back to the original. */
-function resetOriginal(){
+function resetOriginal(keepThis){
   var M=S.modal,m=monthAt(S.dayIdx),found=false;
   var wk=S.meta.wk&&S.meta.wk[m.id];
-  if(wk)Object.keys(wk).forEach(function(w){if(wk[w]&&wk[w][M.dayKey]){delete wk[w][M.dayKey];found=true;}});
+  if(wk)Object.keys(wk).forEach(function(w){if(keepThis&&String(w)===String(S.week))return;if(wk[w]&&wk[w][M.dayKey]){delete wk[w][M.dayKey];found=true;}});
   var custom=(S.meta.custom||[]).filter(function(c){return c.id===m.id;})[0];
   if(custom){if(custom.orig&&custom.orig[M.dayKey]){custom.days[M.dayKey]=clone(custom.orig[M.dayKey]);delete custom.orig[M.dayKey];found=true;}}
   else if(S.meta.overrides&&S.meta.overrides[m.id]&&S.meta.overrides[m.id][M.dayKey]){delete S.meta.overrides[m.id][M.dayKey];found=true;}
   if(!found){toast('Nothing to restore');return;}
-  if(S.meta.ss&&S.meta.ss[m.id])delete S.meta.ss[m.id][M.dayKey];
-  persistMeta();S.modal=null;render();toast('Restored the original plan for every week');
+  if(!keepThis&&S.meta.ss&&S.meta.ss[m.id])delete S.meta.ss[m.id][M.dayKey];
+  persistMeta();S.modal=null;render();toast(keepThis?'Restored the original plan for the other weeks':'Restored the original plan for every week');
 }
 function openNewMonth(){
   var l=latestDated(),start=l?nextMonday(addDays(l.start,l.weeks*7)):nextMonday(todayISO());
@@ -116,7 +116,7 @@ MODALS['edit']=function(M){
   var back=edRestorable(M,monthAt(S.dayIdx));
   h+='<div style="margin-top:10px"><button class="btn sm" data-act="ed-add">Add exercise</button></div>';
   if(back.length)h+='<section class="edrestore" aria-label="Removed movements"><div class="small muted" style="margin:10px 0 4px">Removed movements. Tap to put one back.</div>'+back.map(function(e,i){return '<button class="btn sm ghost" style="margin:2px 4px 2px 0" data-act="ed-restore" data-i="'+i+'">\u21a9 '+esc(e.n)+'</button>';}).join('')+'</section>';
-  h+='<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" data-f="ed-whole"'+(M.whole?' checked':'')+'> Apply to every week of this month</label><div class="row" style="margin-top:10px"><button class="btn primary grow" data-act="ed-save">Save plan</button><button class="btn" data-act="closemodal">Cancel</button></div><div class="row" style="margin-top:10px;gap:8px"><button class="btn sm ghost danger" data-act="ed-reset">Reset this day to the plan</button><button class="btn sm ghost danger" data-act="ed-orig">Restore original (all weeks)</button></div>';
+  h+='<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" data-f="ed-whole"'+(M.whole?' checked':'')+'> Apply to every week of this month</label><div class="row" style="margin-top:10px"><button class="btn primary grow" data-act="ed-save">Save plan</button><button class="btn" data-act="closemodal">Cancel</button></div><div class="row wrap" style="margin-top:10px;gap:8px"><button class="btn sm ghost danger" data-act="ed-reset">Reset this day to the plan</button><button class="btn sm ghost danger" data-act="ed-orig-rest">Restore original (other weeks)</button><button class="btn sm ghost danger" data-act="ed-orig">Restore original (all weeks)</button></div>';
   return h;
 };
 MODALS['newmonth']=function(M){
@@ -144,6 +144,7 @@ function edResult(r){var M=S.modal;if(r.ok){M.ex=r.ex;M.sel={};}M.msg={ok:r.ok,t
 ACTIONS['ed-superset']=function(el,v){edResult(edMakeSuperset(S.modal.ex,S.modal.sel));};
 ACTIONS['ed-ungroup']=function(el,v){edResult(edUngroup(S.modal.ex,S.modal.sel));};
 ACTIONS['ed-save']=function(el,v){saveEdit();};
+ACTIONS['ed-orig-rest']=function(el,v){if(confirm('Restore the original plan for this workout day in every other week of this month? This week\u2019s edit stays.'))resetOriginal(true);};
 ACTIONS['ed-orig']=function(el,v){if(confirm('Restore the original plan for this workout day in every week of this month? All your edits to this day will be lost.'))resetOriginal();};
 ACTIONS['ed-reset']=function(el,v){if(confirm('Undo your edits to this day? A this-day edit goes back to the month\u2019s plan; a month-wide edit goes back to the original.'))resetEdit();};
 ACTIONS['newmonth']=function(el,v){openNewMonth();};
