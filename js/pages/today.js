@@ -14,7 +14,7 @@ function weekModeCard(){
   return '<section class="card wmode"><div class="row between"><button class="btn sm ghost nav" data-act="calweek" data-v="-1" aria-label="Previous week">‹</button>'
     +'<div style="text-align:center"><b>Week of '+esc(fmtD(weekSunday(mon)))+'</b><div class="muted small">'+(mon===cur?'This week':(mon<cur?'Past week':'Upcoming week'))+(sug?' · suggested mobility week':'')+'</div></div>'
     +'<button class="btn sm ghost nav" data-act="calweek" data-v="1" aria-label="Next week">›</button></div>'
-    +(mon!==cur?'<div style="text-align:center;margin-top:10px"><button class="btn sm" data-act="calweek" data-v="today">This week</button></div>':'')+'</section>';
+    +'</section>';
 }
 function mobPicker(mon,d){
   var cur=mobIdx(mon,d);
@@ -79,7 +79,7 @@ function viewTraining(){
     h+='<div class="banner"><b>'+esc(latest.label)+' has ended.</b> Add your next month to keep logging.<div style="margin-top:8px"><button class="btn primary sm" data-act="newmonth">Start next month</button></div></div>';
   }
   if(S.outOfPlan){
-    return h+'<div class="card"><b>No workout plan for this week.</b><p class="muted small" style="margin:6px 0 0">Your plan doesn\u2019t cover the week of '+esc(fmtD(weekSunday(S.calWeek)))+', so nothing is shown or marked. Use \u2039 \u203a or \u201cThis week\u201d above to go back'+(pastEnd?', or add your next month.':'.')+'</p></div>';
+    return h+'<div class="card"><b>No workout plan for this week.</b><p class="muted small" style="margin:6px 0 0">Your plan doesn\u2019t cover the week of '+esc(fmtD(weekSunday(S.calWeek)))+', so nothing is shown or marked. Use \u2039 \u203a above to go back'+(pastEnd?', or add your next month.':'.')+'</p></div>';
   }
   h+='<div class="strip" role="group" aria-label="Day of week">';
   for(var j=0;j<7;j++){
