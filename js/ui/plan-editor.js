@@ -96,7 +96,8 @@ function edRestSel(e,f,label){
   return '<label class="small muted">Rest <select class="sel" data-f="'+f+'" data-id="'+e._id+'" aria-label="'+esc(label)+'">'+REST_OPTIONS.map(function(o){return '<option value="'+o+'"'+(o===cur?' selected':'')+'>'+o+'s</option>';}).join('')+'</select></label>';
 }
 function edCtl(u,n){
-  return '<span class="row" style="gap:2px"><button class="btn sm ghost" data-act="ed-up" data-i="'+u.start+'" aria-label="Move up">↑</button><button class="btn sm ghost" data-act="ed-down" data-i="'+u.start+'" aria-label="Move down">↓</button><button class="btn sm ghost danger" data-act="ed-del" data-i="'+u.start+'" aria-label="Remove '+esc(n)+'">✕</button></span>';
+  var grp=u.len>1,lab=grp?'Ungroup the superset (keeps the movements)':'Remove '+n;
+  return '<span class="row" style="gap:2px"><button class="btn sm ghost" data-act="ed-up" data-i="'+u.start+'" aria-label="Move up">↑</button><button class="btn sm ghost" data-act="ed-down" data-i="'+u.start+'" aria-label="Move down">↓</button><button class="btn sm ghost danger" data-act="ed-del" data-i="'+u.start+'" aria-label="'+esc(lab)+'" title="'+esc(lab)+'">✕</button></span>';
 }
 MODALS['edit']=function(M){
   var h='<h2>'+esc(M.title)+'</h2><p class="muted small" style="margin:0 0 6px">Names, sets, reps and rest timer (each movement in a superset can have its own range), order, and a video link for each movement. Changes apply to this day only unless you tick the box above Save; a video link is remembered for every month with the same exercise. Tick movements, then use <b>Superset</b> or <b>Ungroup</b> at the bottom.</p>';
@@ -131,7 +132,13 @@ MODALS['newmonth']=function(M){
 
 ACTIONS['edit']=function(el,v){openEdit(v);};
 ACTIONS['ed-add']=function(el,v){S.modal.ex.push({_id:++edSeq,n:'New Exercise',s:3,u:'reps'});S.modal.msg=null;render();};
-ACTIONS['ed-del']=function(el,v){var M=S.modal;var st=+el.getAttribute('data-i'),u=edUnits(M.ex).filter(function(x){return x.start===st;})[0];if(u)M.removed=(M.removed||[]).concat(M.ex.slice(u.start,u.start+u.len).map(function(e){var c=clone(e);c.ss=false;return c;}));M.ex=edRemoveUnit(M.ex,st);M.msg=null;render();};
+ACTIONS['ed-del']=function(el,v){var M=S.modal;
+  var st0=+el.getAttribute('data-i'),u0=edUnits(M.ex).filter(function(x){return x.start===st0;})[0];
+  if(u0&&u0.len>1){ /* a superset: the X ungroups it, the movements stay in the plan */
+    for(var k=u0.start;k<u0.start+u0.len;k++)M.ex[k].ss=false;
+    M.msg={ok:true,text:'Ungrouped. The movements are still in the plan; remove any you do not want.'};render();return;
+  }
+  var st=+el.getAttribute('data-i'),u=edUnits(M.ex).filter(function(x){return x.start===st;})[0];if(u)M.removed=(M.removed||[]).concat(M.ex.slice(u.start,u.start+u.len).map(function(e){var c=clone(e);c.ss=false;return c;}));M.ex=edRemoveUnit(M.ex,st);M.msg=null;render();};
 ACTIONS['ed-restore']=function(el,v){
   var M=S.modal,list=edRestorable(M,monthAt(S.dayIdx)),e=list[+el.getAttribute('data-i')];if(!e)return;
   var r=edRow(e);r.ss=false;if(M.ex.length)M.ex[M.ex.length-1].ss=false;
