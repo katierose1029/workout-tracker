@@ -19,8 +19,17 @@ function saveEdit(){
   var entry={title:M.dayTitle,ex:ex};
   if(S.meta.ss&&S.meta.ss[m.id])delete S.meta.ss[m.id][M.dayKey]; /* the plan you just saved wins over per-day taps */
   var custom=(S.meta.custom||[]).filter(function(c){return c.id===m.id;})[0];
-  if(custom)custom.days[M.dayKey]=entry;else{S.meta.overrides=S.meta.overrides||{};S.meta.overrides[m.id]=S.meta.overrides[m.id]||{};S.meta.overrides[m.id][M.dayKey]=entry;}
+  if(custom){if(!custom.orig)custom.orig={};if(!custom.orig[M.dayKey])custom.orig[M.dayKey]=clone(custom.days[M.dayKey]||{title:'',ex:[]});custom.days[M.dayKey]=entry;}else{S.meta.overrides=S.meta.overrides||{};S.meta.overrides[m.id]=S.meta.overrides[m.id]||{};S.meta.overrides[m.id][M.dayKey]=entry;}
   persistMeta();S.modal=null;render();toast('Plan updated');
+}
+/* Undo every edit to this workout day for the month: back to the plan as it was before the first edit. */
+function resetEdit(){
+  var M=S.modal,m=monthAt(S.dayIdx);
+  var custom=(S.meta.custom||[]).filter(function(c){return c.id===m.id;})[0];
+  if(custom){if(!custom.orig||!custom.orig[M.dayKey]){toast('Nothing to reset');return;}custom.days[M.dayKey]=clone(custom.orig[M.dayKey]);delete custom.orig[M.dayKey];}
+  else{if(!S.meta.overrides||!S.meta.overrides[m.id]||!S.meta.overrides[m.id][M.dayKey]){toast('Nothing to reset');return;}delete S.meta.overrides[m.id][M.dayKey];}
+  if(S.meta.ss&&S.meta.ss[m.id])delete S.meta.ss[m.id][M.dayKey];
+  persistMeta();S.modal=null;render();toast('Restored the original plan');
 }
 function openNewMonth(){
   var l=latestDated(),start=l?nextMonday(addDays(l.start,l.weeks*7)):nextMonday(todayISO());
@@ -75,7 +84,7 @@ MODALS['edit']=function(M){
   h+='<div class="edbar"><div class="small muted"><span id="edcount">'+cnt+'</span> selected</div>'
     +'<div class="row" style="gap:8px;margin-top:6px"><button class="btn primary grow" data-act="ed-superset">Superset</button><button class="btn grow" data-act="ed-ungroup">Ungroup</button></div>'
     +'<div class="edmsg'+(M.msg?(M.msg.ok?' ok':' err'):'')+'" role="alert" id="edmsg">'+(M.msg?esc(M.msg.text):'')+'</div></div>';
-  h+='<div style="margin-top:10px"><button class="btn sm" data-act="ed-add">Add exercise</button></div><div class="row" style="margin-top:16px"><button class="btn primary grow" data-act="ed-save">Save plan</button><button class="btn" data-act="closemodal">Cancel</button></div>';
+  h+='<div style="margin-top:10px"><button class="btn sm" data-act="ed-add">Add exercise</button></div><div class="row" style="margin-top:16px"><button class="btn primary grow" data-act="ed-save">Save plan</button><button class="btn" data-act="closemodal">Cancel</button></div><div style="margin-top:10px"><button class="btn sm ghost danger" data-act="ed-reset">Reset this day to original</button></div>';
   return h;
 };
 MODALS['newmonth']=function(M){
@@ -97,6 +106,7 @@ function edResult(r){var M=S.modal;if(r.ok){M.ex=r.ex;M.sel={};}M.msg={ok:r.ok,t
 ACTIONS['ed-superset']=function(el,v){edResult(edMakeSuperset(S.modal.ex,S.modal.sel));};
 ACTIONS['ed-ungroup']=function(el,v){edResult(edUngroup(S.modal.ex,S.modal.sel));};
 ACTIONS['ed-save']=function(el,v){saveEdit();};
+ACTIONS['ed-reset']=function(el,v){if(confirm('Restore this day to its original movements and supersets? Your edits to it will be lost.'))resetEdit();};
 ACTIONS['newmonth']=function(el,v){openNewMonth();};
 ACTIONS['nm-create']=function(el,v){createMonth();};
 CHANGES['ed-timed']=function(t){var r=edRowById(t.getAttribute('data-id'));if(!r)return;r.timed=t.value==='1';if(r.timed&&!r.d)r.d=30;render();};
