@@ -17,6 +17,11 @@ function getMonths(){
   out.sort(function(a,b){return a.n-b.n;});
   return out;
 }
+/* The plan for one workout day in one week of a month: a this-day-only edit (S.meta.wk[month][week][dayKey]) wins over the month's plan. */
+function dayPlan(m,week,dayKey){
+  var w=S.meta.wk&&S.meta.wk[m.id]&&S.meta.wk[m.id][week];
+  return (w&&w[dayKey])||m.days[dayKey];
+}
 function getMonth(id){var ms=getMonths();for(var i=0;i<ms.length;i++)if(ms[i].id===id)return ms[i];return ms[ms.length-1];}
 function monthForDate(d){
   var ms=getMonths();
