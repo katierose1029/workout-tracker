@@ -10,6 +10,6 @@
 
 ## Open items
 - **Month 29 needs to be restored, without corrupting the user's data.**
-  - An earlier month-wide edit changed the whole plan for that month, and no original was saved.
+  - Month 29 (`m29`) is a built-in month, so its original plan is still in `js/data/program.js`. The edit is only a saved override in the user's data (`meta.overrides.m29[day]`), so deleting that one override restores the original. "Reset this day to the plan" in Edit plan does exactly that.
   - Do NOT bulk-rewrite or overwrite `S.meta.custom` / `S.meta.overrides` for that month.
   - Before any fix: export a backup from Settings, inspect the month's stored days, and restore only the affected day(s) with explicit user confirmation.
