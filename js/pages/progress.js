@@ -58,12 +58,12 @@ function viewProgress(){
     +[['sessions','Workouts'],['sets','Sets'],['volume','Pounds lifted']].map(function(x){return '<button class="chip" data-act="metric" data-v="'+x[0]+'" aria-pressed="'+(S.metric===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
   h+='<div class="range">'+ridgeSVG(S.metric)+'</div><p class="muted small" style="margin:6px 2px 0">Each peak is a month. Tap one to open it.</p>';
   // monthly table
-  var rows=getMonths().filter(function(m){var s=monthStats(m);return s.sets>0||s.sess>0||s.rest>0;});
+  var rows=calMonthRows();
   h+='<h2 style="font-size:20px;margin:22px 0 8px">Months logged</h2>';
   if(!rows.length)h+='<div class="card muted">Nothing logged yet. Your first workout will start the range.</div>';
   else{
-    h+='<div class="card" style="padding:6px 10px"><table class="t"><thead><tr><th>Month</th><th>Workouts</th><th>Sets</th><th>Pounds</th><th>Rest days</th></tr></thead><tbody>';
-    rows.forEach(function(m){var s=monthStats(m);h+='<tr><td>'+esc(m.label.replace('Month ','M'))+'</td><td>'+s.sess+'/'+s.planned+'</td><td>'+s.sets+'</td><td>'+(s.vol?fmtNum(s.vol):'\u2013')+'</td><td>'+s.rest+'</td></tr>';});
+    h+='<div class="card" style="padding:6px 10px"><table class="t"><thead><tr><th>Month</th><th>Program</th><th>Workouts completed</th><th>Sets</th><th>Rest days</th></tr></thead><tbody>';
+    rows.forEach(function(r){h+='<tr><td>'+esc(r.cal)+'</td><td>'+esc(r.prog)+'</td><td>'+r.sess+'</td><td>'+r.sets+'</td><td>'+r.rest+'</td></tr>';});
     h+='</tbody></table></div>';
   }
   // exercise explorer

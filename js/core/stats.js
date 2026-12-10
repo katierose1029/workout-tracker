@@ -22,6 +22,27 @@ function monthStats(m){
   }
   return {sess:sess,planned:planned,sets:sets,vol:vol,rest:rest,byDay:byDay};
 }
+/* Months-logged rows: one row per (calendar month MM/YYYY, program month), so switching program mid-month gives two rows.
+   A session's date is its logged date, else its slot in the program calendar, else the program's start. */
+function calMonthRows(){
+  var map={};
+  getMonths().forEach(function(m){
+    var L=S.logs[m.id];if(!L)return;
+    for(var w=0;w<m.weeks;w++){
+      for(var d=0;d<7;d++){
+        var s=L[sessKey(w,d)];if(!s)continue;
+        var st=d<4?sessionStats(s):{sets:0},done=d<4?!!s.done:false,rest=d>=4&&restDone(s);
+        if(!st.sets&&!done&&!rest)continue;
+        var date=s.date||slotDate(m,w,d)||m.start||'';
+        var cm=date?date.slice(5,7)+'/'+date.slice(0,4):'--/----';
+        var key=(date?date.slice(0,7):'0000-00')+'|'+m.id;
+        var r=map[key]||(map[key]={cal:cm,sort:key,prog:m.label,sess:0,sets:0,rest:0});
+        r.sets+=st.sets;if(done)r.sess++;if(rest)r.rest++;
+      }
+    }
+  });
+  return Object.keys(map).sort().reverse().map(function(k){return map[k];});
+}
 /* Rest-day movements: [{d: description, m: minutes}]. Days logged before movements existed (walk / yoga) are shown as movements too. */
 function restMoves(r){
   if(!r)return [];
