@@ -4,7 +4,7 @@
 1. Press **Edit plan** on the day.
 2. Optional: if a movement is in a superset, ungroup it. This removes the superset link only, not the movements.
 3. Remove individual movements with the remove button.
-   - Planned: refine **Add exercise** so a removed movement can be restored.
+   - Done: removed movements appear under **Add exercise** with a restore button (↩ name).
 4. **Save plan**. This saves the plan for that day only and does not change the rest of the month.
    (The "Apply to every week of this month" box is off by default.)
 

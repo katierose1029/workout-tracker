@@ -1,8 +1,19 @@
 /* Plan editing shared by Today, Month and Settings: edit a workout day, start a new month. */
 'use strict';
+/* One plan movement -> an editable row in the Edit plan screen. */
+function edRow(e){var r=clone(e);r.v=videoFor(r.n)||'';r._id=++edSeq;if(isTimed(r)){r.d=timedDur(r);r.timed=true;r.t=repsText(r);}return r;}
+/* Movements that can be put back: removed in this edit, or in the month's plan but not in the day now. */
+function edRestorable(M,m){
+  var have={},out=[],seen={};
+  M.ex.forEach(function(e){have[normKey(String(e.n))]=true;});
+  (M.removed||[]).concat(((m&&m.days[M.dayKey])||{ex:[]}).ex||[]).forEach(function(e){
+    var k=normKey(String(e.n));if(!k||have[k]||seen[k])return;seen[k]=true;out.push(e);
+  });
+  return out;
+}
 function openEdit(dayKey){
   var m=monthAt(S.dayIdx),day=dayPlan(m,S.week,dayKey)||{title:'',ex:[]},def=DAYS.filter(function(d){return d.k===dayKey;})[0];
-  S.modal={type:'edit',dayKey:dayKey,title:'Edit '+def.name,sel:{},msg:null,ex:clone(day.ex||[]).map(function(e){e.v=videoFor(e.n)||'';e._id=++edSeq;if(isTimed(e)){e.d=timedDur(e);e.timed=true;e.t=repsText(e);}return e;}),dayTitle:day.title||def.name,whole:false};render();
+  S.modal={type:'edit',dayKey:dayKey,title:'Edit '+def.name,sel:{},msg:null,ex:(day.ex||[]).map(edRow),removed:[],dayTitle:day.title||def.name,whole:false};render();
 }
 function saveEdit(){
   var M=S.modal,m=monthAt(S.dayIdx);
@@ -90,7 +101,10 @@ MODALS['edit']=function(M){
   h+='<div class="edbar"><div class="small muted"><span id="edcount">'+cnt+'</span> selected</div>'
     +'<div class="row" style="gap:8px;margin-top:6px"><button class="btn primary grow" data-act="ed-superset">Superset</button><button class="btn grow" data-act="ed-ungroup">Ungroup</button></div>'
     +'<div class="edmsg'+(M.msg?(M.msg.ok?' ok':' err'):'')+'" role="alert" id="edmsg">'+(M.msg?esc(M.msg.text):'')+'</div></div>';
-  h+='<div style="margin-top:10px"><button class="btn sm" data-act="ed-add">Add exercise</button></div><label class="small" style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" data-f="ed-whole"'+(M.whole?' checked':'')+'> Apply to every week of this month</label><div class="row" style="margin-top:10px"><button class="btn primary grow" data-act="ed-save">Save plan</button><button class="btn" data-act="closemodal">Cancel</button></div><div style="margin-top:10px"><button class="btn sm ghost danger" data-act="ed-reset">Reset this day to the plan</button></div>';
+  var back=edRestorable(M,monthAt(S.dayIdx));
+  h+='<div style="margin-top:10px"><button class="btn sm" data-act="ed-add">Add exercise</button></div>';
+  if(back.length)h+='<section class="edrestore" aria-label="Removed movements"><div class="small muted" style="margin:10px 0 4px">Removed movements. Tap to put one back.</div>'+back.map(function(e,i){return '<button class="btn sm ghost" style="margin:2px 4px 2px 0" data-act="ed-restore" data-i="'+i+'">\u21a9 '+esc(e.n)+'</button>';}).join('')+'</section>';
+  h+='<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" data-f="ed-whole"'+(M.whole?' checked':'')+'> Apply to every week of this month</label><div class="row" style="margin-top:10px"><button class="btn primary grow" data-act="ed-save">Save plan</button><button class="btn" data-act="closemodal">Cancel</button></div><div style="margin-top:10px"><button class="btn sm ghost danger" data-act="ed-reset">Reset this day to the plan</button></div>';
   return h;
 };
 MODALS['newmonth']=function(M){
@@ -105,7 +119,13 @@ MODALS['newmonth']=function(M){
 
 ACTIONS['edit']=function(el,v){openEdit(v);};
 ACTIONS['ed-add']=function(el,v){S.modal.ex.push({_id:++edSeq,n:'New Exercise',s:3,u:'reps'});S.modal.msg=null;render();};
-ACTIONS['ed-del']=function(el,v){var M=S.modal;M.ex=edRemoveUnit(M.ex,+el.getAttribute('data-i'));M.msg=null;render();};
+ACTIONS['ed-del']=function(el,v){var M=S.modal;var st=+el.getAttribute('data-i'),u=edUnits(M.ex).filter(function(x){return x.start===st;})[0];if(u)M.removed=(M.removed||[]).concat(M.ex.slice(u.start,u.start+u.len).map(function(e){var c=clone(e);c.ss=false;return c;}));M.ex=edRemoveUnit(M.ex,st);M.msg=null;render();};
+ACTIONS['ed-restore']=function(el,v){
+  var M=S.modal,list=edRestorable(M,monthAt(S.dayIdx)),e=list[+el.getAttribute('data-i')];if(!e)return;
+  var r=edRow(e);r.ss=false;if(M.ex.length)M.ex[M.ex.length-1].ss=false;
+  M.ex.push(r);M.removed=(M.removed||[]).filter(function(x){return normKey(String(x.n))!==normKey(String(e.n));});
+  M.msg={ok:true,text:'Restored '+e.n+' at the end. Move it with the arrows.'};render();
+};
 ACTIONS['ed-up']=function(el,v){var M=S.modal;M.ex=edMoveUnit(M.ex,+el.getAttribute('data-i'),-1);render();};
 ACTIONS['ed-down']=function(el,v){var M=S.modal;M.ex=edMoveUnit(M.ex,+el.getAttribute('data-i'),1);render();};
 function edResult(r){var M=S.modal;if(r.ok){M.ex=r.ex;M.sel={};}M.msg={ok:r.ok,text:r.msg};render();}
