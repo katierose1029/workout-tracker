@@ -123,6 +123,16 @@ describe('program and logs', () => {
     assert.strictEqual(a.restDone({ yoga: { on: false } }), false);
     assert.strictEqual(a.restDone(null), false);
   });
+  test('restDone counts movements, and an emptied movement list is not done', () => {
+    assert.strictEqual(a.restDone({ moves: [{ d: 'Pilates', m: 30 }] }), true);
+    assert.strictEqual(a.restDone({ moves: [] }), false);
+    assert.strictEqual(a.restDone({ moves: [], walk: { on: true } }), false);
+  });
+  test('restMoves turns older walk and yoga entries into movements', () => {
+    const r = { walk: { on: true, min: '20' }, yoga: { on: true, session: 'Yoga flow', min: '30' }, med: { on: true } };
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(a.restMoves(r))), [{ d: 'Walk', m: '20' }, { d: 'Yoga \u2013 Yoga flow', m: '30' }]);
+    assert.strictEqual(a.restMoves(null).length, 0);
+  });
   test('monthStats counts finished sessions and sets', () => {
     const m = a.getMonths()[0];
     a.S.logs[m.id] = { [a.sessKey(0, 0)]: { done: true, ex: { e: { sets: [{ d: true, r: '10', w: '10' }] } } } };

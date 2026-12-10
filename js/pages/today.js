@@ -216,20 +216,20 @@ function restControl(e,base){
 }
 
 function viewRest(m){
-  var d=S.dayIdx,key=sessKeyFor(S.week,d),r=getSess(m.id,key,false)||{};
-  var walk=r.walk||{},yoga=r.yoga||{},med=r.med||{};
-  var sessions=(m.rest||[]).filter(function(x){return !/meditation|breath/i.test(x);});
-  if(!sessions.length)sessions=['Yoga flow','Pilates'];
-  var h='<section class="dayhead" style="--pc:var(--c-rest)"><h2>Active rest</h2><div class="muted small">Walking, yoga, or both. Whatever feels right today.</div><button class="vlink find" style="margin-top:8px" data-act="moveday">\u21c5 Change day</button></section>';
-  h+='<div class="restopt" data-on="'+(walk.on?1:0)+'"><label class="check"><input type="checkbox" data-f="rest" data-g="walk" data-p="on"'+(walk.on?' checked':'')+'><b>Walk</b></label>'
-    +'<div class="row wrap" style="padding-left:32px"><label class="small muted">Minutes <input class="mini" type="text" inputmode="numeric" data-f="rest" data-g="walk" data-p="min" value="'+esc(walk.min||'')+'"></label>'
-    +'<label class="small muted">Steps <input class="mini" type="text" inputmode="numeric" data-f="rest" data-g="walk" data-p="steps" value="'+esc(walk.steps||'')+'"></label></div></div>';
-  h+='<div class="restopt" data-on="'+(yoga.on?1:0)+'"><label class="check"><input type="checkbox" data-f="rest" data-g="yoga" data-p="on"'+(yoga.on?' checked':'')+'><b>Yoga</b></label>'
-    +'<div class="row wrap" style="padding-left:32px"><select class="sel" data-f="rest" data-g="yoga" data-p="session" aria-label="Yoga session"><option value="">Choose a session</option>'
-    +sessions.map(function(x){return '<option'+(yoga.session===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')
-    +'<option'+(yoga.session==='Other'?' selected':'')+'>Other</option></select>'
-    +'<label class="small muted">Minutes <input class="mini" type="text" inputmode="numeric" data-f="rest" data-g="yoga" data-p="min" value="'+esc(yoga.min||'')+'"></label></div></div>';
-  h+='<div class="restopt" data-on="'+(med.on?1:0)+'"><label class="check"><input type="checkbox" data-f="rest" data-g="med" data-p="on"'+(med.on?' checked':'')+'><b>Meditation or breathwork</b></label></div>';
+  var d=S.dayIdx,key=sessKeyFor(S.week,d),r=getSess(m.id,key,false)||{},mv=restMoves(r),dr=S.restDraft||{d:'',m:''},q=restQuick();
+  var h='<section class="dayhead" style="--pc:var(--c-rest)"><h2>Active rest</h2><div class="muted small">Do what feels right today.</div><button class="vlink find" style="margin-top:8px" data-act="moveday">⇅ Change day</button></section>';
+  var tot=mv.reduce(function(a,x){return a+(num(x.m)||0);},0);
+  h+='<div class="card resttotal" aria-live="polite"><span class="muted">'+mv.length+(mv.length===1?' movement':' movements')+'</span><span><b>'+tot+'</b> <span class="muted">min total</span></span></div>';
+  h+='<div class="movelist">'+(mv.length?mv.map(function(x,i){
+    return '<div class="restopt moverow" data-on="1"><span class="mvd">'+esc(x.d)+'</span><span class="mvm">'+(num(x.m)||0)+' min</span><button class="btn sm ghost" data-act="rmmove" data-v="'+i+'" aria-label="Remove '+esc(x.d)+'">Remove</button></div>';
+  }).join(''):'<div class="restempty muted small">No movement added yet.</div>')+'</div>';
+  h+='<div class="card" style="margin-top:12px"><b>Add movement</b><div class="row wrap" style="margin-top:8px;align-items:flex-end">'
+    +'<label class="small muted grow">What did you do?<input class="field" type="text" autocomplete="off" data-f="mvdesc" value="'+esc(dr.d)+'" placeholder="e.g. Easy walk around the neighborhood"></label>'
+    +'<label class="small muted">Minutes <input class="mini" type="text" inputmode="numeric" data-f="mvmin" value="'+esc(dr.m)+'"></label></div>'
+    +'<label class="check small" style="margin-top:8px"><input type="checkbox" data-f="mvsave"'+(dr.save===false?'':' checked')+'><span>Save for future rest days</span></label>'
+    +'<div class="row" style="margin-top:10px"><button class="btn primary" data-act="addmove">Add</button></div>'
+    +'<div class="chips" style="margin-top:12px"><span class="muted small">Quick start</span>'
+    +q.map(function(x,i){return '<span class="qchip"><button class="chip" data-act="qpick" data-v="'+i+'">'+esc(x)+'</button><button class="qx" data-act="qrm" data-v="'+i+'" aria-label="Remove '+esc(x)+' from quick start">×</button></span>';}).join('')+'</div></div>';
   h+='<div class="card" style="margin-top:12px"><label class="small muted" for="note">Notes</label><textarea id="note" class="field" data-f="note" placeholder="Energy, soreness, how the walk felt">'+esc(r.note||'')+'</textarea></div>';
   if(m.extras&&m.extras.length){
     h+='<h3 style="margin:18px 0 6px;font-size:18px">Also in '+esc(m.label)+'</h3>';
@@ -378,6 +378,21 @@ ACTIONS['rm']=function(el,v){if(sessLocked())return;openRm(el.getAttribute('data
 ACTIONS['rm-do']=function(el,v){applyRm();};
 ACTIONS['timedstart']=function(el,v){if(sessLocked())return;startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'),true);};
 ACTIONS['reststart']=function(el,v){if(sessLocked())return;startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'));};
+/* Rest-day movements. The first change to a day copies any older walk/yoga entries into the movement list. */
+function restSess(){var c=touchSession(true);if(!Array.isArray(c.s.moves))c.s.moves=restMoves(c.s).map(function(x){return {d:x.d,m:x.m};});return c;}
+ACTIONS['addmove']=function(el,v){
+  var dr=S.restDraft||{d:'',m:''},desc=String(dr.d||'').trim(),mins=Math.round(num(dr.m));
+  if(!desc||!(mins>0)){toast('Add a description and the minutes');return;}
+  var c=restSess();c.s.moves.push({d:desc,m:mins});stampDate(c.s);persistLog(c.m.id);
+  if(dr.save!==false){
+    var q=restQuick();
+    if(!q.some(function(x){return x.toLowerCase()===desc.toLowerCase();})&&desc.length<=30){q.push(desc);S.meta.restQuick=q;persistMeta();}
+  }
+  S.restDraft={d:'',m:'',save:dr.save};render();toast('Movement added');
+};
+ACTIONS['rmmove']=function(el,v){var c=restSess();c.s.moves.splice(+v,1);persistLog(c.m.id);render();};
+ACTIONS['qpick']=function(el,v){var q=restQuick();S.restDraft=S.restDraft||{d:'',m:''};S.restDraft.d=q[+v]||'';render();var f=document.querySelector('[data-f=mvmin]');if(f)f.focus();};
+ACTIONS['qrm']=function(el,v){var q=restQuick();q.splice(+v,1);S.meta.restQuick=q;persistMeta();render();};
 ACTIONS['reststop']=function(el,v){stopRest();};
 ACTIONS['restadd']=function(el,v){if(S.timer&&!S.timer.done){S.timer.end+=REST_STEP*1000;S.timer.secs+=REST_STEP;pushSchedule(S.timer);render();}};
 ACTIONS['unrm']=function(el,v){if(sessLocked())return;undoRm(el.getAttribute('data-ex'));};
@@ -395,10 +410,8 @@ INPUTS['w']=onSetInput;
 INPUTS['r']=onSetInput;
 INPUTS['note']=function(t){if(sessLocked())return;var c=touchSession(true);c.s.note=t.value;persistLog(c.m.id);};
 INPUTS['date']=function(t){if(sessLocked())return;var c2=touchSession(true);c2.s.date=t.value||undefined;persistLog(c2.m.id);};
-INPUTS['rest']=function(t){
-  var c3=touchSession(true),g=t.getAttribute('data-g'),p=t.getAttribute('data-p');
-  if(t.type!=='checkbox'){c3.s[g]=c3.s[g]||{};c3.s[g][p]=t.value;stampDate(c3.s);persistLog(c3.m.id);}
-};
+INPUTS['mvdesc']=function(t){S.restDraft=S.restDraft||{d:'',m:''};S.restDraft.d=t.value;};
+INPUTS['mvmin']=function(t){S.restDraft=S.restDraft||{d:'',m:''};S.restDraft.m=t.value;};
 INPUTS['mnote']=function(t){var mn=mobSess(S.calWeek,S.mobDay,true);mn.note=t.value;persistLog('mobility');};
 INPUTS['sub-q']=function(t){S.modal.q=t.value;var pos=t.selectionStart;render();var el2=document.querySelector('[data-f=sub-q]');if(el2){el2.focus();try{el2.setSelectionRange(pos,pos);}catch(e3){}}};
 INPUTS['sub-c']=function(t){S.modal.custom=t.value;};
@@ -420,11 +433,7 @@ CHANGES['chk']=function(t){if(sessLocked())return;
   var c=touchSession(true),list=t.getAttribute('data-list'),nm=t.getAttribute('data-name');
   c.s[list]=c.s[list]||{};c.s[list][nm]=t.checked;stampDate(c.s);persistLog(c.m.id);render();
 };
-CHANGES['rest']=function(t){
-  var c3=touchSession(true),g=t.getAttribute('data-g'),p=t.getAttribute('data-p');
-  c3.s[g]=c3.s[g]||{};c3.s[g][p]=(t.type==='checkbox')?t.checked:t.value;stampDate(c3.s);persistLog(c3.m.id);
-  if(t.type==='checkbox'||t.tagName==='SELECT')render();
-};
+CHANGES['mvsave']=function(t){S.restDraft=S.restDraft||{d:'',m:''};S.restDraft.save=t.checked;};
 CHANGES['restsecs']=function(t){
   var b=t.getAttribute('data-base');S.meta.rest=S.meta.rest||{};S.meta.rest[b]=clampRest(t.value);persistMeta();render();
 };

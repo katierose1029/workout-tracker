@@ -57,6 +57,18 @@ button.vlink{background:none;cursor:pointer;font-family:inherit}
 /* rest day */
 .restopt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--surface)}
 .restopt[data-on="1"]{border-color:var(--ok);background:var(--ok-bg)}
+.resttotal{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px}
+.resttotal b{font-size:26px;font-variant-numeric:tabular-nums}
+.movelist{display:flex;flex-direction:column}
+.moverow{display:flex;align-items:center;gap:10px}
+.moverow .mvd{flex:1;min-width:0;overflow-wrap:anywhere}
+.moverow .mvm{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.restempty{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:10px;text-align:center}
+.grow{flex:1 1 180px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qchip{display:inline-flex;align-items:center}
+.qchip .chip{border-top-right-radius:0;border-bottom-right-radius:0}
+.qx{min-height:var(--chipH,36px);border:1px solid var(--line);border-left:0;border-radius:0 99px 99px 0;background:var(--surface2);color:var(--muted);padding:0 10px;cursor:pointer;font:inherit}
 .mini{width:92px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);font-weight:600}
 
 /* rest timer */
