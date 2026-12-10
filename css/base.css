@@ -141,3 +141,5 @@ details.card .inner{padding:0 14px 12px}
 
 /* Hide fixed bars while the keyboard is open so they don't cover the focused field */
 body.kb-open .tabs,body.kb-open .resttimer,body.kb-open .toast{display:none}
+
+.sub:empty{display:none}

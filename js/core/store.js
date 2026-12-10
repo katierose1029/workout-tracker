@@ -12,7 +12,7 @@ var Store={db:null,uid:'local',timers:{},mem:{},
     if(!this.db)return;
     var self=this;clearTimeout(this.timers[id]);
     this.timers[id]=setTimeout(function(){
-      self.docRef(id).set(obj).then(function(){S.mode='account';setStatus();}).catch(function(){S.mode='device';setStatus();});
+      self.docRef(id).set(obj).then(function(){S.mode='account';S.saveFailed=false;setStatus();}).catch(function(){S.mode='device';S.saveFailed=true;setStatus();});
     },700);
   },
   loadAll:function(){
@@ -32,4 +32,5 @@ var Store={db:null,uid:'local',timers:{},mem:{},
 function persistLog(monthId){Store.save('log-'+monthId,S.logs[monthId]||{});}
 function persistMeta(){Store.save('meta',S.meta);}
 function setStatus(){var el=document.getElementById('savestat');if(el)el.textContent=statusText();}
-function statusText(){return S.mode==='account'?'Saved to your account':'Saved on this device only';}
+/* Only shown when saving to the account failed; empty (and hidden) otherwise. */
+function statusText(){return S.saveFailed?'Could not save to your account. Saved on this device only.':'';}
