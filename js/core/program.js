@@ -123,7 +123,6 @@ function applyPlanStart(){
   var cur=weekMonday(ps);
   PRG.slice().sort(function(a,b){return a.n-b.n;}).forEach(function(m){m.start=cur;m.end=addDays(cur,m.weeks*7-2);cur=addDays(cur,m.weeks*7);});
 }
-function firstPlanStart(){var ms=PRG.slice().sort(function(a,b){return a.n-b.n;});return ms[0].start;}
 /* The week shown on Today is both a calendar week (S.calWeek: the dates) and a plan week (S.monthId + S.week:
    which saved workout it is). Keep them locked together so a log is never shown on a different date.
    If the dates fall outside every dated month, S.outOfPlan hides the workout instead of showing another week's. */
