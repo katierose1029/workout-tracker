@@ -7,7 +7,7 @@ function viewSettings(){
   h+='<div class="card stack"><div><b>Back up your logs</b><p class="muted small" style="margin:4px 0 0">Download everything you\u2019ve logged. The JSON file can be restored here; the CSV opens in a spreadsheet.</p></div>'
     +'<div class="row wrap"><button class="btn" data-act="exportjson">Download backup (JSON)</button><button class="btn" data-act="exportcsv">Download spreadsheet (CSV)</button></div>'
     +'<div><label class="btn" style="display:inline-block">Restore from backup<input type="file" accept="application/json,.json" data-f="import" style="display:none"></label></div></div>';
-  h+='<div class="card stack" style="margin-top:12px"><div><b>Cycle tracking</b><p class="muted small" style="margin:4px 0 0">Adds a phase picker (Follicular, Ovulation, Luteal, Menstrual) to the Today tab. It is only a note and never changes your plan. Entries are saved with the rest of your logs and included in your CSV backup.</p></div><div class="row wrap"><button class="chip" data-act="cycleon" data-v="1" aria-pressed="'+cycleOn()+'">On</button><button class="chip" data-act="cycleon" data-v="0" aria-pressed="'+(!cycleOn())+'">Off</button><button class="btn sm danger" data-act="clearcycle">Clear cycle entries</button></div></div>';
+  h+='<div class="card stack" style="margin-top:12px"><div><b>Cycle tracking</b><p class="muted small" style="margin:4px 0 0">Adds a phase picker (Follicular, Ovulation, Luteal, Menstrual) to the Today tab. It is only a note and never changes your plan. Entries are saved with the rest of your logs and included in your CSV backup.</p></div><div class="row wrap"><button class="chip" data-act="cycleon" data-v="1" aria-pressed="'+cycleOn()+'">On</button><button class="chip" data-act="cycleon" data-v="0" aria-pressed="'+(!cycleOn())+'">Off</button></div></div>';
   if(cycleOn()){
     var wo=[-25,-20,-15,-10,-5,0,5,10,15],ro=[-4,-3,-2,-1,0,1,2,3,4];
     h+='<div class="card stack" style="margin-top:12px"><div><b>Suggested weights and reps by phase</b><p class="muted small" style="margin:4px 0 0">These adjust the suggestion under \u201cLast time\u201d on each lift. They are measured against the phase of your last session, so they do not compound. Change any value to fit how you train.</p></div>'
@@ -75,7 +75,6 @@ function setTheme(v){
 }
 
 ACTIONS['cycleon']=function(el,v){S.meta.cycleOn=(v==='1');persistMeta();render();};
-ACTIONS['clearcycle']=function(el,v){S.modal={type:'confirm',title:'Clear cycle entries?',text:'This removes every cycle phase you have recorded. It can\u2019t be undone.',yes:'Clear entries',run:function(){S.meta.cycle={};persistMeta();S.modal=null;render();toast('Cycle entries cleared');}};render();};
 ACTIONS['theme']=function(el,v){setTheme(v);};
 ACTIONS['chime']=function(el,v){try{localStorage.setItem('ppw1:chime',v);}catch(e){}render();restBeep();};
 ACTIONS['chimetest']=function(el,v){restBeep();};
