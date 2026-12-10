@@ -103,7 +103,7 @@ function workoutPicker(){
 }
 
 function viewLift(m){
-  var d=liIdx(),def=DAYS[d],day=m.days[def.k],key=sessKey(S.week,d),sess=getSess(m.id,key,false)||{};
+  var d=liIdx(),def=DAYS[d],day=dayPlan(m,S.week,def.k),key=sessKey(S.week,d),sess=getSess(m.id,key,false)||{};
   var h='<section class="dayhead" style="--pc:'+def.col+'"><h2>'+esc(def.name)+'</h2><div class="muted small">'+esc(def.sub)+'</div><button class="vlink find" style="margin-top:8px" data-act="moveday">\u21c5 Change day</button></section>';
   if(!day||!day.ex||!day.ex.length){
     return h+'<div class="card"><p style="margin:0 0 10px"><b>No '+esc(def.name.toLowerCase())+' session in '+esc(m.label)+'.</b></p><p class="muted small" style="margin:0 0 12px">This month\u2019s plan doesn\u2019t include this day. You can add your own exercises.</p><button class="btn primary" data-act="edit" data-v="'+def.k+'">Add exercises</button></div>';
@@ -291,7 +291,7 @@ function isRemoved(m,sess,dayKey,k){
   return !!(r&&S.week>=r.w);
 }
 function plannedFor(m,sess,dayKey){
-  var day=m.days[dayKey]||{},ks=exKeyList(day),n=0;
+  var day=dayPlan(m,S.week,dayKey)||{},ks=exKeyList(day),n=0;
   (day.ex||[]).forEach(function(e,i){if(!isRemoved(m,sess,dayKey,ks[i]))n+=e.s;});
   return n;
 }
@@ -322,7 +322,7 @@ function ensureEx(sess,k,name){
   return sess.ex[k];
 }
 function exDef(m,k){
-  var day=m.days[DAYS[liIdx()].k],used={},out=null;
+  var day=dayPlan(m,S.week,DAYS[liIdx()].k),used={},out=null;
   (day.ex||[]).forEach(function(e){var b=normKey(e.n),kk=b;if(used[b]){used[b]++;kk=b+'#'+used[b];}else used[b]=1;if(kk===k)out=e;});
   if(out){var sn=subName(m,getSess(m.id,sessKeyFor(S.week,S.dayIdx),false),DAYS[liIdx()].k,k);if(sn){out=Object.assign({},out,{n:sn,planned:out.n});delete out.t;}}
   return out;

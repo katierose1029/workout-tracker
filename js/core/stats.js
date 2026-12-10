@@ -13,7 +13,7 @@ function monthStats(m){
   var L=S.logs[m.id]||{},sess=0,planned=0,sets=0,vol=0,rest=0,byDay={push:0,quads:0,pull:0,glutes:0};
   for(var w=0;w<m.weeks;w++){
     for(var d=0;d<4;d++){
-      var key=sessKey(w,d),dayDef=m.days[DAYS[d].k];if(dayDef)planned++;
+      var key=sessKey(w,d),dayDef=dayPlan(m,w,DAYS[d].k);if(dayDef)planned++;
       var s=L[key];if(!s)continue;
       var st=sessionStats(s);sets+=st.sets;vol+=st.vol;byDay[DAYS[d].k]+=st.sets;
       if(s.done)sess++;

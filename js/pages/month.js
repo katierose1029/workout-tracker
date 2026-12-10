@@ -62,7 +62,7 @@ function viewMonth(){
     +'<select id="pickcur" class="sel" style="width:100%;margin-top:6px" data-act="selmonth" aria-label="Program month">'+monthOptions(m.id)+'</select></div>';
   h+=monthPicker();
   DAYS.forEach(function(def,i){
-    var day=m.days[def.k];
+    var day=dayPlan(m,S.week,def.k);
     h+='<details class="card" style="margin-top:8px"'+(S.open['pl'+def.k]?' open':'')+' data-det="pl'+def.k+'"><summary><span><b>'+WD[i]+'</b> \u00b7 '+esc(def.name)+'</span></summary><div class="inner">';
     if(day&&day.ex.length){h+='<ul class="plist">'+day.ex.map(function(e){return '<li><span>'+esc(e.n)+'</span><span class="muted">'+e.s+'\u00d7'+(repsText(e)?esc(repsText(e).replace(' reps','')):(isTimed(e)?'reps':(e.u||'reps')))+(isTimed(e)?' \u23f1'+timedDur(e)+'s':'')+'</span></li>';}).join('')+'</ul>';}
     else h+='<p class="muted small">Not in this month\u2019s plan.</p>';
