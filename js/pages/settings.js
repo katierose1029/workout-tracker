@@ -3,7 +3,7 @@
 PAGES.settings={label:'Settings',view:viewSettings};
 
 function viewSettings(){
-  var h='<header class="top"><div><h1>Settings</h1><div class="sub" id="savestat">'+statusText()+'</div></div></header>';
+  var h='<header class="top"><div><h1>Settings</h1><div class="sub" id="savestat" role="status">'+statusText()+'</div></div></header>';
   h+='<div class="card stack"><div><b>Back up your logs</b><p class="muted small" style="margin:4px 0 0">Download everything you\u2019ve logged. The JSON file can be restored here; the CSV opens in a spreadsheet.</p></div>'
     +'<div class="row wrap"><button class="btn" data-act="exportjson">Download backup (JSON)</button><button class="btn" data-act="exportcsv">Download spreadsheet (CSV)</button></div>'
     +'<div><label class="btn" style="display:inline-block">Restore from backup<input type="file" accept="application/json,.json" data-f="import" style="display:none"></label></div></div>';

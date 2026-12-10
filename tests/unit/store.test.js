@@ -44,11 +44,15 @@ describe('Store (local only)', () => {
     assert.ok(a.Store.localGet('log-m1'));
     assert.ok(a.Store.localGet('meta'));
   });
-  test('statusText reflects mode', () => {
+  test('statusText is empty unless saving to the account failed', () => {
     a.S.mode = 'device';
-    assert.match(a.statusText(), /this device only/);
+    a.S.saveFailed = false;
+    assert.equal(a.statusText(), '');
     a.S.mode = 'account';
-    assert.match(a.statusText(), /your account/);
+    assert.equal(a.statusText(), '');
+    a.S.saveFailed = true;
+    assert.match(a.statusText(), /Could not save to your account/);
+    a.S.saveFailed = false;
   });
 });
 
