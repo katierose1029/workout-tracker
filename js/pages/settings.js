@@ -20,7 +20,6 @@ function viewSettings(){
   h+='<div class="card stack" style="margin-top:12px"><div><b>Timer sound</b><p class="muted small" style="margin:4px 0 0">Volume of the chime when a rest or hold timer finishes. Saved on this device.</p></div><div class="row wrap">'+[['off','Off'],['low','Low'],['medium','Medium'],['high','High']].map(function(x){return '<button class="chip" data-act="chime" data-v="'+x[0]+'" aria-pressed="'+(chimeLevel()===x[0])+'">'+x[1]+'</button>';}).join('')+'<button class="btn sm" data-act="chimetest">Test</button></div></div>';
   if(window.AppBackend&&window.AppBackend.configured&&Store.db){h+='<div class="card stack" style="margin-top:12px"><div><b>Account</b><p class="muted small" style="margin:4px 0 0">Your logs sync to your account.</p></div><button class="btn" data-act="signout">Sign out</button></div>';}
   var m=getMonth(S.monthId);
-  h+='<div class="card stack" style="margin-top:12px"><div><b>Clear '+esc(m.label)+'</b><p class="muted small" style="margin:4px 0 0">Removes every set and note you logged in this month. The plan stays.</p></div><button class="btn danger" data-act="clearmonth">Clear this month\u2019s logs</button></div>';
   return h;
 }
 
@@ -83,6 +82,5 @@ ACTIONS['chimetest']=function(el,v){restBeep();};
 ACTIONS['signout']=function(el,v){if(window.AppBackend){AppBackend.signOut().then(function(){location.reload();});}};
 ACTIONS['exportjson']=function(el,v){exportJSON();};
 ACTIONS['exportcsv']=function(el,v){exportCSV();};
-ACTIONS['clearmonth']=function(el,v){S.modal={type:'confirm',title:'Clear '+getMonth(S.monthId).label+'?',text:'This removes every logged set, note, and rest day in this month. It can\u2019t be undone.',yes:'Clear logs',run:function(){S.logs[S.monthId]={};persistLog(S.monthId);S.modal=null;render();toast('Month cleared');}};render();};
 CHANGES['cadj']=function(t){var ck=t.getAttribute('data-ph'),cp=t.getAttribute('data-p');S.meta.cycleAdj=S.meta.cycleAdj||{};S.meta.cycleAdj[ck]=S.meta.cycleAdj[ck]||{};S.meta.cycleAdj[ck][cp]=parseInt(t.value,10)||0;persistMeta();};
 CHANGES['import']=function(t){importFile(t.files&&t.files[0]);};
