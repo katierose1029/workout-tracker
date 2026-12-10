@@ -110,6 +110,7 @@ function viewLift(m){
   }
   var hist=buildHistory(),st=sessionStats(sess),planned=plannedFor(m,sess,def.k);
   var pct=Math.min(100,planned?Math.round(st.sets/planned*100):0);
+  var head=h;h='';
   h+='<div class="card"><div class="row between wrap"><div><b id="setprog">'+st.sets+' of '+planned+' sets logged</b><div class="muted small">Done on '
     +'<input type="date" class="mini" style="width:150px" data-f="date" value="'+esc(sess.date||dayDate(S.calWeek,S.dayIdx))+'" aria-label="Date performed"></div></div>'
     +'<div class="row"><button class="btn sm ghost" data-act="edit" data-v="'+def.k+'">Edit plan</button></div></div>'
@@ -140,9 +141,18 @@ function viewLift(m){
   }
   h+=checklist('cd','Cool-down',(m.cool&&m.cool[(d===0||d===2)?'upper':'lower'])||[],sess,d);
   h+='<div class="card" style="margin-top:12px"><label class="small muted" for="note">Notes</label><textarea id="note" class="field" data-f="note" placeholder="How did it feel? Anything to change next time?">'+esc(sess.note||'')+'</textarea></div>';
+  if(sess.done)h='<div class="card" style="margin-bottom:12px"><b>Workout finished</b><div class="muted small">Results are locked. Tap Reopen workout to make changes.</div></div>'+lockHTML(h);
+  h=head+h;
   h+='<div style="margin-top:12px">'+(sess.done?'<button class="btn block" data-act="finish">Reopen workout</button>':'<button class="btn ok block" data-act="finish">Finish workout</button>')+'</div>';
   return h;
 }
+/* A finished workout is read-only: disable every field and editing button in the given markup. */
+var LOCK_ACTS=['edit','sub','rm','unsub','unrm','uselast','addset','rmset','timedstart','reststart'];
+function lockHTML(h){
+  h=h.replace(/<(input|select|textarea)\b/g,'<$1 disabled');
+  return h.replace(/<button\b([^>]*data-act="([^"]*)"[^>]*)>/g,function(m,a,act){return LOCK_ACTS.indexOf(act)>=0?'<button disabled'+a.replace(/^/,' ')+'>':m;});
+}
+function sessLocked(){var c=touchSession(false);return !!(c.s&&c.s.done);}
 function checklist(id,title,items,sess,d){
   if(!items.length)return '';
   var store=sess[id]||{},n=0;items.forEach(function(x){if(store[x])n++;});
@@ -351,26 +361,26 @@ ACTIONS['setphase']=function(el,v){var pd=dayDate(S.calWeek,isMob(S.calWeek)?S.m
 ACTIONS['cycday1']=function(el,v){var pd1=dayDate(S.calWeek,isMob(S.calWeek)?S.mobDay:S.dayIdx);S.meta.cycle=S.meta.cycle||{};S.meta.cycle[pd1]=1;persistMeta();render();};
 ACTIONS['cycplus']=function(el,v){var pd2=dayDate(S.calWeek,isMob(S.calWeek)?S.mobDay:S.dayIdx),p2=phaseFor(pd2);if(p2){S.meta.cycle=S.meta.cycle||{};S.meta.cycle[pd2]=p2.day+1;persistMeta();render();}};
 ACTIONS['clearphase']=function(el,v){var cd=dayDate(S.calWeek,isMob(S.calWeek)?S.mobDay:S.dayIdx);if(S.meta.cycle)delete S.meta.cycle[cd];persistMeta();render();};
-ACTIONS['addset']=function(el,v){var c=touchSession(true),e=exDef(c.m,el.getAttribute('data-ex'));if(!e)return;var sh=shownSets(c,el.getAttribute('data-ex'),e),rec=sh.rec,n=sh.n;while(rec.sets.length<n+1)rec.sets.push({});persistLog(c.m.id);render();};
-ACTIONS['rmset']=function(el,v){var c1=touchSession(true),k1=el.getAttribute('data-ex'),e1=exDef(c1.m,k1);if(!e1)return;var sh1=shownSets(c1,k1,e1),r1=sh1.rec,n1=sh1.n;if(n1>1){r1.sets=r1.sets.slice(0,n1-1);while(r1.sets.length<n1-1)r1.sets.push({});}persistLog(c1.m.id);render();};
-ACTIONS['uselast']=function(el,v){
+ACTIONS['addset']=function(el,v){if(sessLocked())return;var c=touchSession(true),e=exDef(c.m,el.getAttribute('data-ex'));if(!e)return;var sh=shownSets(c,el.getAttribute('data-ex'),e),rec=sh.rec,n=sh.n;while(rec.sets.length<n+1)rec.sets.push({});persistLog(c.m.id);render();};
+ACTIONS['rmset']=function(el,v){if(sessLocked())return;var c1=touchSession(true),k1=el.getAttribute('data-ex'),e1=exDef(c1.m,k1);if(!e1)return;var sh1=shownSets(c1,k1,e1),r1=sh1.rec,n1=sh1.n;if(n1>1){r1.sets=r1.sets.slice(0,n1-1);while(r1.sets.length<n1-1)r1.sets.push({});}persistLog(c1.m.id);render();};
+ACTIONS['uselast']=function(el,v){if(sessLocked())return;
       var c2=touchSession(true),k2=el.getAttribute('data-ex'),b2=el.getAttribute('data-base'),e2=exDef(c2.m,k2),hist=buildHistory(),past=(hist.H[b2]||[]).filter(function(x){return !(x.mid===c2.m.id&&x.sk===c2.key);});
       var cur=c2.s.date||todayISO(),before=past.filter(function(x){return !x.date||x.date<=cur;}),last=before.length?before[before.length-1]:past[past.length-1];
       if(!last||!e2)return;var rec2=ensureEx(c2.s,k2,e2.n),n2=Math.max(e2.s,last.sets.length);
       rec2.sets=[];for(var i=0;i<n2;i++){var src=last.sets[Math.min(i,last.sets.length-1)];if(el.getAttribute('data-adj')==='1'){var phx=phaseFor(dayDate(S.calWeek,S.dayIdx)),lpx=last.date?phaseFor(last.date):null;if(phx)src=adjSet(src,phx.k,lpx?lpx.k:null,(e2.u||'reps'));}var cur2=rec2.sets[i]={w:src.w||'',r:src.r||'',d:false};}
       stampDate(c2.s);persistLog(c2.m.id);render();toast('Filled in from last time. Tick each set as you finish it.');};
 ACTIONS['finish']=function(el,v){var c4=touchSession(true);c4.s.done=!c4.s.done;if(c4.s.done)stampDate(c4.s);persistLog(c4.m.id);render();if(c4.s.done)toast('Workout saved');};
-ACTIONS['sub']=function(el,v){openSub(el.getAttribute('data-ex'));};
-ACTIONS['unsub']=function(el,v){undoSub(el.getAttribute('data-ex'));};
+ACTIONS['sub']=function(el,v){if(sessLocked())return;openSub(el.getAttribute('data-ex'));};
+ACTIONS['unsub']=function(el,v){if(sessLocked())return;undoSub(el.getAttribute('data-ex'));};
 ACTIONS['subpick']=function(el,v){applySub(v);};
 ACTIONS['subuse']=function(el,v){applySub(S.modal.custom);};
-ACTIONS['rm']=function(el,v){openRm(el.getAttribute('data-ex'));};
+ACTIONS['rm']=function(el,v){if(sessLocked())return;openRm(el.getAttribute('data-ex'));};
 ACTIONS['rm-do']=function(el,v){applyRm();};
-ACTIONS['timedstart']=function(el,v){startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'),true);};
-ACTIONS['reststart']=function(el,v){startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'));};
+ACTIONS['timedstart']=function(el,v){if(sessLocked())return;startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'),true);};
+ACTIONS['reststart']=function(el,v){if(sessLocked())return;startRest(el.getAttribute('data-base'),el.getAttribute('data-name'),el.getAttribute('data-secs'));};
 ACTIONS['reststop']=function(el,v){stopRest();};
 ACTIONS['restadd']=function(el,v){if(S.timer&&!S.timer.done){S.timer.end+=REST_STEP*1000;S.timer.secs+=REST_STEP;pushSchedule(S.timer);render();}};
-ACTIONS['unrm']=function(el,v){undoRm(el.getAttribute('data-ex'));};
+ACTIONS['unrm']=function(el,v){if(sessLocked())return;undoRm(el.getAttribute('data-ex'));};
 
 /* ---------- inputs ---------- */
 function onSetInput(t){
@@ -383,8 +393,8 @@ function onSetInput(t){
 }
 INPUTS['w']=onSetInput;
 INPUTS['r']=onSetInput;
-INPUTS['note']=function(t){var c=touchSession(true);c.s.note=t.value;persistLog(c.m.id);};
-INPUTS['date']=function(t){var c2=touchSession(true);c2.s.date=t.value||undefined;persistLog(c2.m.id);};
+INPUTS['note']=function(t){if(sessLocked())return;var c=touchSession(true);c.s.note=t.value;persistLog(c.m.id);};
+INPUTS['date']=function(t){if(sessLocked())return;var c2=touchSession(true);c2.s.date=t.value||undefined;persistLog(c2.m.id);};
 INPUTS['rest']=function(t){
   var c3=touchSession(true),g=t.getAttribute('data-g'),p=t.getAttribute('data-p');
   if(t.type!=='checkbox'){c3.s[g]=c3.s[g]||{};c3.s[g][p]=t.value;stampDate(c3.s);persistLog(c3.m.id);}
@@ -394,7 +404,7 @@ INPUTS['sub-q']=function(t){S.modal.q=t.value;var pos=t.selectionStart;render();
 INPUTS['sub-c']=function(t){S.modal.custom=t.value;};
 
 /* ---------- changes ---------- */
-CHANGES['d']=function(t){
+CHANGES['d']=function(t){if(sessLocked())return;
   var ctx=touchSession(true),k=t.getAttribute('data-ex'),i=+t.getAttribute('data-i'),e=exDef(ctx.m,k);if(!e)return;
   var rec=ensureEx(ctx.s,k,e.n);while(rec.sets.length<=i)rec.sets.push({});
   var s=rec.sets[i];s.d=t.checked;
@@ -406,7 +416,7 @@ CHANGES['d']=function(t){
   stampDate(ctx.s);persistLog(ctx.m.id);render();
   if(t.checked&&!(num(s.r)>0))toast('Add reps for this set so it counts');
 };
-CHANGES['chk']=function(t){
+CHANGES['chk']=function(t){if(sessLocked())return;
   var c=touchSession(true),list=t.getAttribute('data-list'),nm=t.getAttribute('data-name');
   c.s[list]=c.s[list]||{};c.s[list][nm]=t.checked;stampDate(c.s);persistLog(c.m.id);render();
 };
