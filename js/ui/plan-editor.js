@@ -78,7 +78,8 @@ function createMonth(){
 var edSeq=0;
 function edRowById(id){var r=null;S.modal.ex.forEach(function(e){if(String(e._id)===String(id))r=e;});return r;}
 function edMemberHTML(M,e,withSets){
-  return '<div class="edrow'+(withSets?'':' nosets')+'"><label class="edsel" aria-label="Select '+esc(e.n)+'"><input type="checkbox" data-f="ed-sel" data-id="'+e._id+'"'+(M.sel[e._id]?' checked':'')+'><i></i></label>'
+  return '<div class="edcols'+(withSets?'':' nosets')+'" aria-hidden="true"><span></span><span>Exercise</span>'+(withSets?'<span>Sets</span>':'')+'<span>Reps</span></div>'
+    +'<div class="edrow'+(withSets?'':' nosets')+'"><label class="edsel" aria-label="Select '+esc(e.n)+'"><input type="checkbox" data-f="ed-sel" data-id="'+e._id+'"'+(M.sel[e._id]?' checked':'')+'><i></i></label>'
     +'<input data-f="ed-n" data-id="'+e._id+'" value="'+esc(e.n)+'" aria-label="Exercise name">'+(withSets?'<input data-f="ed-s" data-id="'+e._id+'" inputmode="numeric" value="'+e.s+'" aria-label="Sets">':'')+'<input data-f="ed-t" data-id="'+e._id+'" value="'+esc(e.t||'')+'" placeholder="12-15" aria-label="Reps for '+esc(e.n)+'"></div>'
     +edTimedHTML(e)
     +'<input class="vin" data-f="ed-v" data-id="'+e._id+'" inputmode="url" placeholder="Video link (optional)" value="'+esc(e.v||'')+'" aria-label="Video link for '+esc(e.n)+'">';
@@ -104,7 +105,7 @@ MODALS['edit']=function(M){
   edUnits(M.ex).forEach(function(u){
     var rows=M.ex.slice(u.start,u.start+u.len);
     if(u.len===1){
-      h+='<div class="edcard">'+edMemberHTML(M,rows[0],true)+'<div class="edctl">'+edRestSel(rows[0],'ed-r','Rest time for '+rows[0].n)+edCtl(u,rows[0].n)+'</div></div>';
+      h+='<div class="edcard"><div class="edtag">Movement '+(u.start+1)+'</div>'+edMemberHTML(M,rows[0],true)+'<div class="edctl">'+edRestSel(rows[0],'ed-r','Rest time for '+rows[0].n)+edCtl(u,rows[0].n)+'</div></div>';
     }else{
       h+='<section class="edgroup" aria-label="Superset"><div class="edghead"><b>⛓ Superset of '+u.len+'</b><label class="small muted">Sets for all <input class="mini" data-f="ed-gs" data-id="'+rows[0]._id+'" inputmode="numeric" value="'+rows[0].s+'" aria-label="Sets for the whole superset"></label>'+edRestSel(rows[0],'ed-gr','Rest time for the whole superset')+edCtl(u,'superset')+'</div>'
         +rows.map(function(r,gi){return '<div class="edmember"><span class="sslabel">'+String.fromCharCode(65+gi)+'</span><div class="grow">'+edMemberHTML(M,r,false)+'</div></div>';}).join('')+'</section>';

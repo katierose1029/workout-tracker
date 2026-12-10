@@ -111,14 +111,19 @@ details.card .inner{padding:0 14px 12px}
 
 /* edit plan: selectable movements, superset groups, bottom bar */
 .edrow.nosets{grid-template-columns:34px 1fr 84px}
-.edcard{margin-top:10px}
+.edcard{margin-top:14px;border:1px solid var(--line);border-left:5px solid var(--muted);background:var(--surface);border-radius:12px;padding:8px 10px 10px}
+.edtag{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+.edcols{display:grid;grid-template-columns:34px 1fr 62px 84px;gap:6px;margin-top:6px;font-size:11px;color:var(--muted)}
+.edcols.nosets{grid-template-columns:34px 1fr 84px}
+.edmember+.edmember{border-top:2px dashed var(--line);margin-top:10px;padding-top:10px}
+.edgroup{box-shadow:0 0 0 1px var(--line)}
 .edcard .edctl{display:flex;justify-content:flex-end;margin-top:6px}
 .edsel{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px}
 .edsel input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .edsel i{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);background:var(--surface);box-sizing:border-box}
 .edsel input:checked+i{border-color:var(--accent);background:radial-gradient(var(--accent) 0 45%,var(--surface) 50%)}
 .edsel input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
-.edgroup{margin-top:12px;border-left:5px solid var(--accent);background:var(--surface2);border-radius:12px;padding:8px 8px 10px 10px}
+.edgroup{margin-top:16px;border-left:5px solid var(--accent);background:var(--surface2);border-radius:12px;padding:8px 8px 10px 10px}
 .edghead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .edghead .mini{width:64px;margin-left:4px}
 .edmember{display:flex;gap:8px;align-items:flex-start;margin-top:6px}
