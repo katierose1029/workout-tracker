@@ -22,7 +22,22 @@ function monthStats(m){
   }
   return {sess:sess,planned:planned,sets:sets,vol:vol,rest:rest,byDay:byDay};
 }
-function restDone(r){return !!(r&&((r.walk&&r.walk.on)||(r.yoga&&r.yoga.on)||(r.med&&r.med.on)));}
+/* Rest-day movements: [{d: description, m: minutes}]. Days logged before movements existed (walk / yoga) are shown as movements too. */
+function restMoves(r){
+  if(!r)return [];
+  if(Array.isArray(r.moves))return r.moves;
+  var out=[];
+  if(r.walk&&r.walk.on)out.push({d:'Walk',m:r.walk.min||''});
+  if(r.yoga&&r.yoga.on)out.push({d:'Yoga'+(r.yoga.session&&r.yoga.session!=='Other'?' \u2013 '+r.yoga.session:''),m:r.yoga.min||''});
+  return out;
+}
+var REST_QUICK_DEFAULT=['Walk','Yoga','Stretching'];
+function restQuick(){return Array.isArray(S.meta.restQuick)?S.meta.restQuick:REST_QUICK_DEFAULT.slice();}
+function restDone(r){
+  if(!r)return false;
+  if(Array.isArray(r.moves))return r.moves.length>0;
+  return !!((r.walk&&r.walk.on)||(r.yoga&&r.yoga.on)||(r.med&&r.med.on));
+}
 function dayStatus(m,week,d){
   var s=getSess(m.id,sessKey(week,d),false);
   if(!s)return 'none';
