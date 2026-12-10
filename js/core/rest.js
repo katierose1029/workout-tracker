@@ -55,9 +55,36 @@ function unlockAudio(){
   }catch(e){restAudio=null;}
   return restAudio;
 }
-function restBeep(){
-  try{if(navigator.vibrate)navigator.vibrate([120,60,120]);}catch(e){}
-  var vol=CHIME_LEVELS[chimeLevel()];if(!vol)return;
+/* iOS Safari mutes Web Audio when the ringer switch is on silent, and can leave the AudioContext "interrupted" after the
+   screen locks. A plain <audio> element ignores the switch and, once started by a tap, may play later without one. So the
+   chime is a generated WAV (volume baked in, since iOS ignores element.volume) played through one reused element. */
+var restEl=null,chimeUrls={};
+function chimeUrl(vol){
+  var k=String(vol);if(chimeUrls[k])return chimeUrls[k];
+  var rate=22050,notes=[660,880,660,880],step=0.22,len=0.3,total=Math.ceil(rate*(step*3+len+0.05));
+  var buf=new ArrayBuffer(44+total*2),v=new DataView(buf);
+  function w(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));}
+  w(0,'RIFF');v.setUint32(4,36+total*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,total*2,true);
+  for(var i=0;i<total;i++){
+    var t=i/rate,x=0;
+    for(var n=0;n<notes.length;n++){
+      var lt=t-n*step;
+      if(lt>=0&&lt<len){var env=Math.min(lt/0.02,1)*Math.max(0,1-lt/len),ph=(notes[n]*lt)%1;x+=(4*Math.abs(ph-0.5)-1)*env;}
+    }
+    v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,x*vol))*32767),true);
+  }
+  return (chimeUrls[k]=URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));
+}
+/* Call from a tap: starts the element once (silently) so Safari lets it play later without a tap. */
+function unlockMedia(){
+  try{
+    if(!restEl){restEl=new Audio();restEl.preload='auto';}
+    restEl.src=chimeUrl(0);
+    var p=restEl.play();if(p&&p.catch)p.catch(function(){});
+  }catch(e){}
+}
+function restBeepWebAudio(vol){
   try{
     var ctx=unlockAudio();if(!ctx)return;
     var play=function(){
@@ -74,8 +101,18 @@ function restBeep(){
     else if(ctx.resume)ctx.resume().then(play,play);else play();
   }catch(e){}
 }
+function restBeep(){
+  try{if(navigator.vibrate)navigator.vibrate([120,60,120]);}catch(e){}
+  var vol=CHIME_LEVELS[chimeLevel()];if(!vol)return;
+  try{
+    if(!restEl)restEl=new Audio();
+    restEl.src=chimeUrl(vol);restEl.currentTime=0;
+    var p=restEl.play();
+    if(p&&p.catch)p.catch(function(){restBeepWebAudio(vol);});
+  }catch(e){restBeepWebAudio(vol);}
+}
 function startRest(base,name,sec,work){
-  unlockAudio();
+  unlockAudio();unlockMedia();
   sec=work?snapTimed(sec):clampRest(sec);
   S.timer={base:base,name:name,secs:sec,end:Date.now()+sec*1000,done:false,work:!!work};
   if(restTick)clearInterval(restTick);
