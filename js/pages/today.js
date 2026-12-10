@@ -12,7 +12,7 @@ function moveHTML(){
 function weekModeCard(){
   var mon=S.calWeek,mob=isMob(mon),cur=weekMonday(todayISO()),sug=suggestedMob(mon);
   return '<section class="card wmode"><div class="row between"><button class="btn sm ghost nav" data-act="calweek" data-v="-1" aria-label="Previous week">‹</button>'
-    +'<div style="text-align:center"><b>Week of '+esc(fmtD(weekSunday(mon)))+'</b><div class="muted small">'+(mon===cur?'This week':(mon<cur?'Past week':'Upcoming week'))+(sug?' · suggested mobility week':'')+'</div></div>'
+    +'<div style="text-align:center"><b>Week of '+esc(fmtD(weekSunday(mon)))+'</b><div class="muted small">'+[mon===cur?'':(mon<cur?'Past week':'Upcoming week'),sug?'suggested mobility week':''].filter(Boolean).join(' · ')+'</div></div>'
     +'<button class="btn sm ghost nav" data-act="calweek" data-v="1" aria-label="Next week">›</button></div>'
     +(mon!==cur?'<div style="text-align:center;margin-top:10px"><button class="btn sm" data-act="calweek" data-v="today">This week</button></div>':'')+'</section>';
 }
